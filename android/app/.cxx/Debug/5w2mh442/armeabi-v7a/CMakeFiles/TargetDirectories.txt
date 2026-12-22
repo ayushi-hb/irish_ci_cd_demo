@@ -1,0 +1,2 @@
+C:/Users/baps/StudioProjects/irish-holidayss-app/android/app/.cxx/Debug/5w2mh442/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Users/baps/StudioProjects/irish-holidayss-app/android/app/.cxx/Debug/5w2mh442/armeabi-v7a/CMakeFiles/rebuild_cache.dir

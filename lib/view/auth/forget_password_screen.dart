@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+import 'package:irish_holiday/custom_widget/main_bg_img.dart';
+import 'package:irish_holiday/custom_widget/main_button.dart';
+import 'package:irish_holiday/custom_widget/main_textfeils.dart';
+import 'package:irish_holiday/provider/auth_provider.dart';
+import 'package:irish_holiday/utils/extensions.dart';
+import 'package:irish_holiday/utils/services.dart';
+import 'package:irish_holiday/values/app_routes.dart';
+import 'package:irish_holiday/values/colors.dart';
+import 'package:irish_holiday/values/images.dart';
+import 'package:irish_holiday/values/text_styles.dart';
+import 'package:irish_holiday/values/validation.dart';
+import 'package:provider/provider.dart';
+
+class ForgetPasswordScreen extends StatelessWidget {
+  final GlobalKey<FormState> forgrtPasswordEmailFormKey =
+      GlobalKey<FormState>();
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      body: Consumer<AuthProvider>(
+        builder: (context, registerProvider, child) => MainImage(
+            child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(AppImages.logo, height: 100),
+              60.sbh,
+              _buildLoginForm(context, registerProvider),
+            ],
+          ),
+        )),
+      ),
+    );
+  }
+
+  Widget _buildLoginForm(BuildContext context, AuthProvider authProvider) {
+    return Column(
+      children: [
+        Container(
+            decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.apppLightGreenColor.withCustomOpacity(0.1),
+                    AppColors.apppdarkGreenColor.withCustomOpacity(0.1),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(80.sp)),
+            child: Padding(
+              padding: EdgeInsets.only(left: 40.0, right: 40),
+              child: Column(children: [
+                20.sbh,
+                Text("Reset Password", style: AppTextStyles.textXLBoldGreen()),
+                30.sbh,
+                Form(
+                  child: Column(
+                    children: [
+                      CustomTextField(
+                        hintText: 'Enter Your Email',
+                        validator: AppValidation.emailValidation,
+                        controller: authProvider.forgetEmailController,
+                      ),
+                      20.sbh,
+                    ],
+                  ),
+                ),
+                30.sbh,
+                MainButton(
+                  onPressed: () async {
+                    _validatePasswordFields(authProvider, context);
+                  },
+                  text: 'Verify',
+                ),
+                _buildSignInOption(context, authProvider),
+                10.sbh,
+              ]),
+            )),
+      ],
+    );
+  }
+
+  Widget _buildSignInOption(BuildContext context, AuthProvider authProvider) {
+    return TextButton(
+      onPressed: () {
+        authProvider.clearAll();
+
+        Services.to(AppRoutes.signUpPage);
+      },
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            "Don't have an account ?",
+            style: AppTextStyles.textSGrey(),
+          ),
+          Text(
+            "Sign Up",
+            style: AppTextStyles.textSBold(),
+          )
+        ],
+      ),
+    );
+  }
+
+  void _validatePasswordFields(
+      AuthProvider authProvider, BuildContext context) {
+    if (authProvider.forgetEmailController.text.isEmpty) {
+      Services.snackBarError(
+        context,
+        "Please enter email",
+      );
+
+      return;
+    } else {
+      authProvider.forgetPasswordEmail(context: context);
+    }
+  }
+}
