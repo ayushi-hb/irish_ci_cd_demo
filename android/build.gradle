@@ -13,6 +13,14 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
+    afterEvaluate { project ->
+        if (project.hasProperty("android")) {
+            project.android.compileSdk = 36
+        }
+    }
+}
+
+subprojects {
     project.evaluationDependsOn(":app")
 }
 

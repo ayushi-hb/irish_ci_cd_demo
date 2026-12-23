@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:irish_holiday/database/local_database.dart';
 import 'package:irish_holiday/provider/auth_provider.dart';
 import 'package:irish_holiday/provider/hotel_provider.dart';
 import 'package:irish_holiday/provider/package_provider.dart';
@@ -11,6 +12,12 @@ import 'package:provider/provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await LocalDatabase.instance.ensureUser(
+    email: 'abc@gmail.com',
+    passwordHash:
+        'e06b1afd38ddb78b3f87842adc69bd243286f24c7b4ba9c94aaedf366fa064e6',
+  );
 
   runApp(const MyApp());
 }
@@ -32,7 +39,7 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: '',
+        title: 'Roamly',
         onGenerateRoute: route.controller,
         navigatorKey: Services.navigatorKey,
         theme: AppStyles.lightTheme(context),

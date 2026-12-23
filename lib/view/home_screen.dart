@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/custom_widget/main_bg_img.dart';
+import 'package:irish_holiday/database/local_database.dart';
 import 'package:irish_holiday/provider/hotel_provider.dart';
 import 'package:irish_holiday/provider/package_provider.dart';
 import 'package:irish_holiday/utils/extensions.dart';
@@ -10,8 +11,27 @@ import 'package:irish_holiday/values/text_styles.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<List<Map<String, dynamic>>> _historyFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _historyFuture = LocalDatabase.instance.getInquiryHistory();
+  }
+
+  void _refreshHistory() {
+    setState(() {
+      _historyFuture = LocalDatabase.instance.getInquiryHistory();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +50,7 @@ class HomeScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('IRISH HOLIDAY',
-                              style: AppTextStyles.textSSemiBold()),
+                          Text('ROAMLY', style: AppTextStyles.textSSemiBold()),
                           4.sbh,
                           Text('Plan your next escape',
                               style: AppTextStyles.textXLBoldGreen()),
@@ -104,6 +123,23 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 32.sbh,
+                FutureBuilder<List<Map<String, dynamic>>>(
+                  future: _historyFuture,
+                  builder: (context, snapshot) {
+                    final count = snapshot.data?.length ?? 0;
+                    return _HistoryCard(
+                      count: count,
+                      onTap: () async {
+                        await Navigator.pushNamed(
+                            context, AppRoutes.inquiryHistoryPage);
+                        if (mounted) {
+                          _refreshHistory();
+                        }
+                      },
+                    );
+                  },
+                ),
+                24.sbh,
                 Text('What would you like to explore?',
                     style: AppTextStyles.textMbold()),
                 6.sbh,
@@ -143,6 +179,62 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HistoryCard extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+
+  const _HistoryCard({required this.count, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.softGreen,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Icon(Icons.inventory_2_rounded,
+                    color: AppColors.apppdarkGreenColor),
+              ),
+              14.sbw,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Saved inquiries', style: AppTextStyles.textMbold()),
+                    4.sbh,
+                    Text(
+                      '$count offline ${count == 1 ? 'record' : 'records'}',
+                      style: AppTextStyles.textSGrey(),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.arrow_forward_rounded,
+                  color: AppColors.apppdarkGreenColor),
+            ],
           ),
         ),
       ),

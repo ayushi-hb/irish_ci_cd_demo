@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:irish_holiday/utils/extensions.dart';
 
 import 'colors.dart';
@@ -33,8 +32,8 @@ class AppStyles {
           onError: Colors.white,
         ),
         scaffoldBackgroundColor: Colors.white,
-        textTheme: GoogleFonts.montserratAlternatesTextTheme(),
-        fontFamily: GoogleFonts.montserratAlternates().fontFamily,
+        textTheme: ThemeData.light().textTheme,
+        fontFamily: 'Roboto',
         useMaterial3: true,
         appBarTheme: const AppBarTheme(
           backgroundColor: AppColors.apppdarkGreenColor,
