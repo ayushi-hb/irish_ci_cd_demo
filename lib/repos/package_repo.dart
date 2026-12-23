@@ -1,23 +1,24 @@
-import 'package:dio/dio.dart';
-
-import 'package:irish_holiday/network/network_api_services.dart';
-import 'package:irish_holiday/values/app_urls.dart';
+import 'package:irish_holiday/database/local_database.dart';
 
 class PackageRepo {
+  final LocalDatabase _database = LocalDatabase.instance;
 
-  
-
- final NetworkApiServices _networkApiServices = NetworkApiServices();
-
-  
-
-
- Future<Map<String, dynamic>> deletePackageApi(Map<String, dynamic> data) async {
-    Response response = await _networkApiServices.qrParamPostApi(
-        url: AppUrls.deletePackageApi,param: data);
-
-    return response.data;
+  Future<Map<String, dynamic>> createPackage(Map<String, dynamic> data) async {
+    final id = await _database.insertPackageInquiry(data);
+    final package = Map<String, dynamic>.from(data);
+    package['id'] = id;
+    package['pdf_link'] = data['pdf_path'];
+    return {
+      'status': 200,
+      'message': 'Package inquiry saved offline.',
+      'package': package,
+      'pdf_url': data['pdf_path'],
+    };
   }
 
-
+  Future<Map<String, dynamic>> deletePackageApi(
+      Map<String, dynamic> data) async {
+    await _database.deletePackageInquiry(data['id'] as int);
+    return {'status': 200, 'message': 'Package inquiry deleted.'};
+  }
 }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/model/login_model.dart';
 import 'package:irish_holiday/model/sign_up_model.dart';
-import 'package:irish_holiday/network/custom_interceptor.dart';
 import 'package:irish_holiday/utils/services.dart';
 import 'package:irish_holiday/values/app_routes.dart';
 import 'package:irish_holiday/values/user_data.dart';
@@ -89,10 +88,11 @@ class AuthProvider with ChangeNotifier {
 
   bool isLoading = false;
 
+  void setLoading(bool newVal) {
+    isLoading = newVal;
+    notifyListeners();
+  }
 
-  void setLoading(bool newVal) {isLoading = newVal;
-  notifyListeners();
-  } 
   int? SignUpOtpId;
   int? forgetPasswordOtpId;
 
@@ -109,7 +109,8 @@ class AuthProvider with ChangeNotifier {
 
       if (registerResponse['status'] == 200) {
         SignUpOtpId = registerResponse['otp'];
-        Services.snackBarSuccess(context, 'OTP Send Successfully');
+        Services.snackBarSuccess(
+            context, 'Offline OTP: ${registerResponse['otp']}');
         Services.showCommonDialog(
           context: context,
           widget: EmailOTPDialog(),
@@ -117,10 +118,12 @@ class AuthProvider with ChangeNotifier {
         setLoading(false);
         signUpEmailOtpController.clear();
       } else {
-        setLoading(true);
+        setLoading(false);
         Services.snackBarError(context, registerResponse['message']!);
       }
     } catch (e) {
+      setLoading(false);
+      setLoading(false);
       Services.snackBarError(context, e.toString());
     }
   }
@@ -140,7 +143,7 @@ class AuthProvider with ChangeNotifier {
       if (registerResponse['status'] == 200) {
         SignUpOtpId = registerResponse['otp'];
       } else {
-        setLoading(true);
+        setLoading(false);
         Services.snackBarError(context, registerResponse["message"]!);
       }
     } catch (e) {
@@ -164,14 +167,12 @@ class AuthProvider with ChangeNotifier {
         Services.offAll(AppRoutes.loginPage);
         setLoading(false);
         Services.snackBarSuccess(context, 'User  In Successfully.');
+      } else {
+        Services.snackBarError(
+            context, signUpResponse.message ?? 'Unable to create account.');
       }
-    } on InvalidCredentialsException catch (e) {
-      Services.snackBarError(context, e.message);
-    } on NotFoundException catch (e) {
-      Services.snackBarError(context, e.message);
-    } on OtherException catch (e) {
-      Services.snackBarError(context, e.message);
     } catch (e) {
+      setLoading(false);
       Services.snackBarError(context, "Something went wrong!");
     } finally {
       setLoading(false);
@@ -196,14 +197,12 @@ class AuthProvider with ChangeNotifier {
         Services.offAll(AppRoutes.homePage);
         setLoading(false);
         Services.snackBarSuccess(context, 'User Logged In Successfully.');
+      } else {
+        Services.snackBarError(
+            context, loginResponse.message ?? 'Invalid email or password.');
       }
-    } on InvalidCredentialsException catch (e) {
-      Services.snackBarError(context, e.message);
-    } on NotFoundException catch (e) {
-      Services.snackBarError(context, e.message);
-    } on OtherException catch (e) {
-      Services.snackBarError(context, e.message);
     } catch (e) {
+      setLoading(false);
       Services.snackBarError(context, "Something went wrong!");
     } finally {
       setLoading(false);
@@ -223,7 +222,7 @@ class AuthProvider with ChangeNotifier {
 
       if (response['status'] == 200) {
         forgetPasswordOtpId = response['otp'];
-        Services.snackBarSuccess(context, 'OTP Send Successfully');
+        Services.snackBarSuccess(context, 'Offline OTP: ${response['otp']}');
         Services.showCommonDialog(
           context: context,
           widget: FrogetPasswordEmailOTPDialog(),
@@ -231,10 +230,11 @@ class AuthProvider with ChangeNotifier {
         setLoading(false);
         forgetPasswordEmailOtpController.clear();
       } else {
-        setLoading(true);
+        setLoading(false);
         Services.snackBarError(context, response['message']!);
       }
     } catch (e) {
+      setLoading(false);
       Services.snackBarError(context, e.toString());
     }
   }
@@ -252,9 +252,9 @@ class AuthProvider with ChangeNotifier {
       startEmailVerificationCountdown();
 
       if (registerResponse['status'] == 200) {
-        SignUpOtpId = registerResponse['otp'];
+        forgetPasswordOtpId = registerResponse['otp'];
       } else {
-        setLoading(true);
+        setLoading(false);
         Services.snackBarError(context, registerResponse["message"]!);
       }
     } catch (e) {
@@ -284,10 +284,11 @@ class AuthProvider with ChangeNotifier {
 
         setLoading(false);
       } else {
-        setLoading(true);
+        setLoading(false);
         Services.snackBarError(context, response['message']!);
       }
     } catch (e) {
+      setLoading(false);
       Services.snackBarError(context, e.toString());
     }
   }

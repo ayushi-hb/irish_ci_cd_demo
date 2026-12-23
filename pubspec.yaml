@@ -1,5 +1,5 @@
 name: irish_holiday
-description: "A new Flutter project."
+description: "Roamly - an offline travel inquiry companion."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -34,18 +34,20 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  dio: ^5.7.0
+  sqflite: ^2.4.1
+  crypto: ^3.0.6
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  pdf: ^3.11.3
   shared_preferences: ^2.3.3
   validatorless: ^1.2.3
   pinput: ^5.0.0
-  cached_network_image: ^3.4.1
   readmore: ^3.0.0
   logger_beauty: ^1.0.2
   provider: ^6.1.2
   local_auth: ^2.3.0
   intl: any
   animate_do: ^3.3.4
-  google_fonts: ^8.0.0
   marquee: ^2.3.0
   skeletonizer: ^1.4.2
   search_page: ^2.3.0
@@ -56,10 +58,8 @@ dependencies:
   flutter_styled_toast: ^2.2.1
   image_picker: ^1.1.2
   permission_handler: ^11.3.1
-  internet_connection_checker_plus: ^2.7.0
   open_filex: ^4.6.0
   file_picker: ^8.1.7
-  pretty_dio_logger: ^1.4.0
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +71,9 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+
+dependency_overrides:
+  image: 4.5.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -1,10 +1,9 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/custom_widget/main_appbar.dart';
 import 'package:irish_holiday/custom_widget/main_button.dart';
 import 'package:irish_holiday/provider/hotel_provider.dart';
 import 'package:irish_holiday/utils/extensions.dart';
-import 'package:irish_holiday/values/app_urls.dart';
 import 'package:irish_holiday/values/colors.dart';
 import 'package:irish_holiday/values/images.dart';
 import 'package:irish_holiday/values/text_styles.dart';
@@ -297,10 +296,10 @@ class _HotelInquiryDetailScreenState extends State<HotelInquiryDetailScreen> {
                 child: SizedBox(
                   width: 100,
                   height: 100,
-                  child: CachedNetworkImage(
-                    imageUrl: AppUrls.baseImageUrl + photoUrl.toString(),
+                  child: Image.file(
+                    File(photoUrl),
                     fit: BoxFit.cover,
-                    errorWidget: (context, error, stackTrace) =>
+                    errorBuilder: (context, error, stackTrace) =>
                         Image.asset(AppImages.logo),
                   ),
                 ),

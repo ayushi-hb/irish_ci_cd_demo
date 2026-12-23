@@ -1,8 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/custom_widget/main_appbar.dart';
 import 'package:irish_holiday/custom_widget/main_bg_img.dart';
-import 'package:irish_holiday/values/app_urls.dart';
 import 'package:irish_holiday/values/images.dart';
 
 class AllPhotosPackagesScreen extends StatelessWidget {
@@ -33,10 +32,10 @@ class AllPhotosPackagesScreen extends StatelessWidget {
                       child: SizedBox(
                         width: 200,
                         height: 200,
-                        child: CachedNetworkImage(
-                          imageUrl: AppUrls.baseImageUrl + photos[index],
+                        child: Image.file(
+                          File(photos[index]),
                           fit: BoxFit.cover,
-                          errorWidget: (context, error, stackTrace) =>
+                          errorBuilder: (context, error, stackTrace) =>
                               Image.asset(AppImages.logo),
                         ),
                       ),

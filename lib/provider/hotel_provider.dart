@@ -1,15 +1,11 @@
-import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:irish_holiday/model/hotel_detail_model.dart';
-import 'package:irish_holiday/network/network_api_services.dart';
 import 'package:irish_holiday/repos/hotel_repo.dart';
+import 'package:irish_holiday/utils/local_pdf_service.dart';
 import 'package:irish_holiday/utils/services.dart';
 import 'package:irish_holiday/values/app_routes.dart';
-import 'package:irish_holiday/values/app_urls.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -29,8 +25,6 @@ class HotelInquiryProvider extends ChangeNotifier {
   final TextEditingController rateperCoupleController = TextEditingController();
 
   List hotelPhotos = [];
-
-  final NetworkApiServices _networkApiServices = NetworkApiServices();
 
   void submitInquiry() {
     debugPrint("Submitting Inquiry...");
@@ -211,16 +205,7 @@ class HotelInquiryProvider extends ChangeNotifier {
   Future<void> hotelDetailData({required BuildContext context}) async {
     setLoading(true);
     try {
-      String url = AppUrls.hotelDetail;
-
-      List<MultipartFile> photoFiles = [];
-      for (File image in _images) {
-        String fileName = image.path.split('/').last;
-        photoFiles
-            .add(await MultipartFile.fromFile(image.path, filename: fileName));
-      }
-
-      FormData formData = FormData.fromMap({
+      final formData = <String, dynamic>{
         'hotel_name': hotelNameController.text,
         'client_name': clientNameController.text,
         'destination': destinationController.text,
@@ -234,21 +219,11 @@ class HotelInquiryProvider extends ChangeNotifier {
         'hotel_type': hotelTypeController.text,
         'budget': budgetController.text,
         'rate_per_couple': rateperCoupleController.text,
-      });
-
-      for (var file in _images) {
-        String fileName = file.path.split('/').last;
-        formData.files.add(MapEntry(
-          'photos[]',
-          await MultipartFile.fromFile(file.path, filename: fileName),
-        ));
-      }
-
-      Map<String, dynamic> response =
-          await _networkApiServices.imageApi(formData, url);
-
-      HotelDetailModel hotelResponse = HotelDetailModel.fromJson(response);
-      log("API Response: ${jsonEncode(hotelResponse)}");
+        'photos': _images.map((image) => image.path).toList(),
+      };
+      formData['pdf_path'] = await LocalPdfService.createHotelPdf(formData);
+      final response = await _hotelRepo.createHotel(formData);
+      final hotelResponse = HotelDetailModel.fromJson(response);
 
       if (hotelResponse.status == 200) {
         debugPrint('Hotel Inquiry success');
@@ -269,14 +244,11 @@ class HotelInquiryProvider extends ChangeNotifier {
           Services.snackBarError(context, hotelResponse.message.toString());
         }
       }
-    } on DioException catch (e, s) {
-      debugPrint(" Dio Error: ${e.message}");
-      debugPrint(' StackTrace: $s');
-
-      setLoading(false);
-    } catch (e, s) {
-      debugPrint(" Unexpected Error: $e");
-      debugPrint(' StackTrace: $s');
+    } catch (e) {
+      debugPrint('Unable to save hotel inquiry: $e');
+      if (context.mounted) {
+        Services.snackBarError(context, 'Unable to save inquiry locally.');
+      }
       setLoading(false);
     }
     notifyListeners();
@@ -302,7 +274,6 @@ class HotelInquiryProvider extends ChangeNotifier {
   Future<void> downloadFile(BuildContext context, String url) async {
     setLoading(true);
     try {
-      Dio dio = Dio();
       String fileName = url.split('/').last;
 
       Directory? directory;
@@ -320,17 +291,7 @@ class HotelInquiryProvider extends ChangeNotifier {
 
       String savePath = "${directory.path}/$fileName";
 
-      await dio.download(
-        url,
-        savePath,
-        onReceiveProgress: (received, total) {
-          if (total != -1) {
-            double progress = (received / total) * 100;
-            Services.snackBarSuccess(
-                context, "Downloading... ${progress.toStringAsFixed(0)}%");
-          }
-        },
-      );
+      await File(url).copy(savePath);
 
       Services.snackBarSuccess(
           context, "File downloaded successfully: $savePath");

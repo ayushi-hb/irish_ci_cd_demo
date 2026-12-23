@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/utils/services.dart';
 import 'package:irish_holiday/values/app_routes.dart';
+import 'package:irish_holiday/values/colors.dart';
 import 'package:irish_holiday/values/images.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 
 import 'package:irish_holiday/values/user_data.dart';
 
@@ -24,27 +24,33 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Image.asset(
-        AppImages.splashBG,
-        fit: BoxFit.fill,
+      body: Container(
         width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.ink, AppColors.apppdarkGreenColor],
+          ),
+        ),
+        child: Center(
+          child: Image.asset(
+            AppImages.logo,
+            width: 220,
+            height: 220,
+          ),
+        ),
       ),
     );
   }
 
   void getStatus() async {
     bool? isLoggedIn = await UserData.getLoggedIn();
-    final connectivityResult = await (Connectivity().checkConnectivity());
-
     Timer(const Duration(seconds: 3), () {
-      if (connectivityResult == ConnectivityResult.none) {
-        Services.offAll(AppRoutes.noInternetView);
+      if (isLoggedIn!) {
+        Services.offAll(AppRoutes.homePage);
       } else {
-        if (isLoggedIn!) {
-          Services.offAll(AppRoutes.homePage);
-        } else {
-          Services.offAll(AppRoutes.loginPage);
-        }
+        Services.offAll(AppRoutes.loginPage);
       }
     });
   }

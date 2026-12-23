@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:irish_holiday/custom_widget/gf_toast.dart';
 import 'package:irish_holiday/utils/extensions.dart';
+import 'package:path/path.dart';
 
 class Services {
   // Private named constructor
@@ -91,7 +91,6 @@ class Services {
   }
 
   // static String getImagePath(String imagePath) {
-  //   return '${AppUrls.baseImageUrl}$imagePath';
   // }
 
   static void openBottomSheet(BuildContext context, Widget widget) {
@@ -107,30 +106,7 @@ class Services {
     );
   }
 
-
-  
-
-
-
   static String extractLastPartOfPath(String path) {
-    // Find the last occurrence of "/hotel_pdfs/" or "/package_pdfs/".
-    int hotelIndex = path.lastIndexOf("/hotel_pdfs/");
-    int packageIndex = path.lastIndexOf("/package_pdfs/");
-
-    int startIndex = -1;
-
-    if (hotelIndex != -1) {
-      startIndex = hotelIndex + "/hotel_pdfs/".length;
-    } else if (packageIndex != -1) {
-      startIndex = packageIndex + "/package_pdfs/".length;
-    }
-
-    // If neither is found, return an empty string or handle it as needed.
-    if (startIndex == -1) {
-      return ""; // Or throw an exception, return null, etc.
-    }
-
-    // Extract the substring from the start index to the end of the path.
-    return path.substring(startIndex);
+    return basename(path);
   }
 }
