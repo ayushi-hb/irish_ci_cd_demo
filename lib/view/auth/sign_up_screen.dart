@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/custom_widget/main_bg_img.dart';
 import 'package:irish_holiday/custom_widget/main_button.dart';
@@ -65,7 +64,6 @@ class SignUpScreen extends StatelessWidget {
   }
 
   Widget _buildSignUpForm(BuildContext context, AuthProvider authProvider) {
-    final GlobalKey<FormState> signUpFormKey = GlobalKey<FormState>();
 
     return Column(
       children: [

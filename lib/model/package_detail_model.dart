@@ -10,18 +10,18 @@ class PackageDetailModel {
     status = json['status'];
     message = json['message'];
     package =
-        json['package'] != null ? new Package.fromJson(json['package']) : null;
+        json['package'] != null ? Package.fromJson(json['package']) : null;
     pdfUrl = json['pdf_url'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['message'] = this.message;
-    if (this.package != null) {
-      data['package'] = this.package!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['message'] = message;
+    if (package != null) {
+      data['package'] = package!.toJson();
     }
-    data['pdf_url'] = this.pdfUrl;
+    data['pdf_url'] = pdfUrl;
     return data;
   }
 }
@@ -99,29 +99,29 @@ class Package {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-      data['package_type'] = this.packageType; 
-      data['package_name'] = this.packageName;
-    data['client_name'] = this.clientName;
-    data['destination'] = this.destination;
-    data['city_name'] = this.cityName;
-    data['hotel_name'] = this.hotelName;
-    data['check_in_date'] = this.checkInDate;
-    data['check_out_date'] = this.checkOutDate;
-        data['no_of_guests'] = this.guest;
+    final Map<String, dynamic> data = <String, dynamic>{};
+      data['package_type'] = packageType; 
+      data['package_name'] = packageName;
+    data['client_name'] = clientName;
+    data['destination'] = destination;
+    data['city_name'] = cityName;
+    data['hotel_name'] = hotelName;
+    data['check_in_date'] = checkInDate;
+    data['check_out_date'] = checkOutDate;
+        data['no_of_guests'] = guest;
 
-    data['meal_plan'] = this.mealPlan;
-    data['accommodation'] = this.accommodation;
-    data['transportation'] = this.transportation;
-    data['inclusion'] = this.inclusion;
-    data['exclusion'] = this.exclusion;
-    data['day_wise_itinerary'] = this.dayWiseItinerary;
-    data['terms_conditions'] = this.termsConditions;
-    data['photos'] = this.photos;
-    data['updated_at'] = this.updatedAt;
-    data['created_at'] = this.createdAt;
-    data['id'] = this.id;
-    data['pdf_link'] = this.pdfLink;
+    data['meal_plan'] = mealPlan;
+    data['accommodation'] = accommodation;
+    data['transportation'] = transportation;
+    data['inclusion'] = inclusion;
+    data['exclusion'] = exclusion;
+    data['day_wise_itinerary'] = dayWiseItinerary;
+    data['terms_conditions'] = termsConditions;
+    data['photos'] = photos;
+    data['updated_at'] = updatedAt;
+    data['created_at'] = createdAt;
+    data['id'] = id;
+    data['pdf_link'] = pdfLink;
     return data;
   }
 }

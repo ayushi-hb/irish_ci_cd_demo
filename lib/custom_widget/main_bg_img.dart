@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
-import 'package:irish_holiday/values/images.dart';
+import 'package:flutter/material.dart';
+import 'package:irish_holiday/values/colors.dart';
 
 class MainImage extends StatelessWidget {
   final Widget child;
@@ -10,8 +11,11 @@ class MainImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        image: DecorationImage(opacity: 0.6,
-            image: AssetImage(AppImages.mainBgImage), fit: BoxFit.cover),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.warmCream, AppColors.softGreen],
+        ),
       ),
       child: child,
     );

@@ -69,7 +69,6 @@ class LoginScreen extends StatelessWidget {
   }
 
   Widget _buildLoginForm(BuildContext context, AuthProvider authProvider) {
-    final GlobalKey<FormState> loginFormKey = GlobalKey<FormState>();
 
     return Consumer<AuthProvider>(
       builder: (context, authProvider, child) => Column(

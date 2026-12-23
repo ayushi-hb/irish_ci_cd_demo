@@ -9,18 +9,18 @@ class HotelDetailModel {
   HotelDetailModel.fromJson(Map<String, dynamic> json) {
     status = json['status'];
     message = json['message'];
-    hotel = json['hotel'] != null ? new Hotel.fromJson(json['hotel']) : null;
+    hotel = json['hotel'] != null ? Hotel.fromJson(json['hotel']) : null;
     pdfUrl = json['pdf_url'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['message'] = this.message;
-    if (this.hotel != null) {
-      data['hotel'] = this.hotel!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['message'] = message;
+    if (hotel != null) {
+      data['hotel'] = hotel!.toJson();
     }
-    data['pdf_url'] = this.pdfUrl;
+    data['pdf_url'] = pdfUrl;
     return data;
   }
 }
@@ -87,26 +87,26 @@ class Hotel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
 
-    data['hotel_name'] = this.hotelName;
-    data['client_name'] = this.clientName;
-    data['destination'] = this.destination;
-    data['check_in_date'] = this.checkInDate;
-    data['check_out_date'] = this.checkOutDate;
-    data['no_of_rooms'] = this.noOfRooms;
-    data['no_of_adults'] = this.noOfAdults;
-    data['no_of_children'] = this.noOfChildren;
-    data['no_of_infants'] = this.noOfInfants;
-    data['meal_plan'] = this.mealPlan;
-    data['hotel_type'] = this.hotelType;
-    data['budget'] = this.budget;
-    data['rate_per_couple'] = this.ratePerCouple;
-    data['photos'] = this.photos;
-    data['updated_at'] = this.updatedAt;
-    data['created_at'] = this.createdAt;
-    data['id'] = this.id;
-    data['pdf_link'] = this.pdfLink;
+    data['hotel_name'] = hotelName;
+    data['client_name'] = clientName;
+    data['destination'] = destination;
+    data['check_in_date'] = checkInDate;
+    data['check_out_date'] = checkOutDate;
+    data['no_of_rooms'] = noOfRooms;
+    data['no_of_adults'] = noOfAdults;
+    data['no_of_children'] = noOfChildren;
+    data['no_of_infants'] = noOfInfants;
+    data['meal_plan'] = mealPlan;
+    data['hotel_type'] = hotelType;
+    data['budget'] = budget;
+    data['rate_per_couple'] = ratePerCouple;
+    data['photos'] = photos;
+    data['updated_at'] = updatedAt;
+    data['created_at'] = createdAt;
+    data['id'] = id;
+    data['pdf_link'] = pdfLink;
     return data;
   }
 }

@@ -9,7 +9,7 @@ import 'package:irish_holiday/values/app_routes.dart';
 import 'package:provider/provider.dart';
 
 class HotelInquiryScreen extends StatelessWidget {
-  const HotelInquiryScreen({Key? key}) : super(key: key);
+  const HotelInquiryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

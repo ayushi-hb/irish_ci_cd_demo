@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/utils/services.dart';
 import 'package:irish_holiday/values/colors.dart';
-import 'package:irish_holiday/values/images.dart';
 
 import '../values/text_styles.dart';
 
@@ -21,43 +19,46 @@ class MainAppbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 100,
+      height: 112,
       width: double.infinity,
-      decoration: BoxDecoration(
-    
-          image: DecorationImage(
-            image: AssetImage(AppImages.topBarImage), fit: BoxFit.cover,opacity: 0.9),
-    
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.ink, AppColors.apppdarkGreenColor],
+        ),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(28),
+          bottomRight: Radius.circular(28),
+        ),
       ),
-      child: Padding(
-        padding:  EdgeInsets.only(top: 40),
-        child: Row(
-          children: [
-            Padding(
-              padding:  EdgeInsets.only(left: 20),
-              child: isBackButton ?  GestureDetector(
-      child: Icon(
-        Icons.arrow_back,
-        color: AppColors.white,
-      ),
-      onTap: () {
-        Services.back();
-      },
-    ) :  Text(""),
-            ),
-            Expanded(
-              child: Center(
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
+          child: Row(
+            children: [
+              if (isBackButton)
+                IconButton(
+                  onPressed: Services.back,
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  color: AppColors.white,
+                  tooltip: 'Back',
+                )
+              else
+                const SizedBox(width: 48),
+              Expanded(
                 child: Text(
                   title,
-                  maxLines: 2,
-                  softWrap: true,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: AppTextStyles.textMWhite(),
                 ),
               ),
-            ),
-          
-          ],
+              SizedBox(width: 48, child: trailing),
+            ],
+          ),
         ),
       ),
     );

@@ -11,8 +11,7 @@ import 'package:provider/provider.dart';
 class HotelDetailsPdfScreen extends StatelessWidget {
   final String urlPdf;
 
-  const HotelDetailsPdfScreen({Key? key, required this.urlPdf})
-      : super(key: key);
+  const HotelDetailsPdfScreen({super.key, required this.urlPdf});
 
   @override
   Widget build(BuildContext context) {

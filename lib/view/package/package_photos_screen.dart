@@ -8,8 +8,7 @@ import 'package:irish_holiday/values/images.dart';
 class AllPhotosPackagesScreen extends StatelessWidget {
   final List<String> photos;
 
-  const AllPhotosPackagesScreen({Key? key, required this.photos})
-      : super(key: key);
+  const AllPhotosPackagesScreen({super.key, required this.photos});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +30,7 @@ class AllPhotosPackagesScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     return ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Container(
+                      child: SizedBox(
                         width: 200,
                         height: 200,
                         child: CachedNetworkImage(

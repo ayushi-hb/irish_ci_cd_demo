@@ -13,7 +13,7 @@ import 'package:irish_holiday/view/hotel/hotel_photos_screen.dart';
 import 'package:provider/provider.dart';
 
 class HotelInquiryDetailScreen extends StatefulWidget {
-  const HotelInquiryDetailScreen({Key? key}) : super(key: key);
+  const HotelInquiryDetailScreen({super.key});
 
   @override
   State<HotelInquiryDetailScreen> createState() =>
@@ -294,7 +294,7 @@ class _HotelInquiryDetailScreenState extends State<HotelInquiryDetailScreen> {
               padding: EdgeInsets.only(right: 8),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Container(
+                child: SizedBox(
                   width: 100,
                   height: 100,
                   child: CachedNetworkImage(
@@ -306,7 +306,7 @@ class _HotelInquiryDetailScreenState extends State<HotelInquiryDetailScreen> {
                 ),
               ),
             );
-          }).toList(),
+          }),
           GestureDetector(
             onTap: () {
               Navigator.push(

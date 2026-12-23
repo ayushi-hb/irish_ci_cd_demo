@@ -6,7 +6,6 @@ import 'package:irish_holiday/utils/extensions.dart';
 import 'package:irish_holiday/utils/services.dart';
 import 'package:irish_holiday/values/app_routes.dart';
 import 'package:irish_holiday/values/colors.dart';
-import 'package:irish_holiday/values/images.dart';
 import 'package:irish_holiday/values/text_styles.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,99 +16,133 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.warmCream,
       body: MainImage(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                children: [
-                  Container(
-                    height: 500.sp,
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage(AppImages.homeImage),
-                        fit: BoxFit.fill,
-                      ),
-                    ),
-                  ),
-
-                  //       ClipPath(
-                  //   clipper: CustomClipPath(),
-                  //   child: Container(
-                  //     height: 780.sp,
-                  //     decoration:  BoxDecoration(
-                  //       image: DecorationImage(
-
-                  //         image: AssetImage(AppImages.homeImage),
-                  //         fit: BoxFit.fill,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
-
-                  Positioned(
-                      top: 40,
-                      left: 300,
-                      right: 20,
-                      child: InkWell(
-                          onTap: () {
-                            _logoutPopUp(context);
-                          },
-                          child: Image.asset(AppImages.logoutImage,
-                              height: 30.sp, width: 30.sp))),
-
-                  Positioned(
-                    top: 190,
-                    left: 30,
-                    right: 30,
-                    child: Text(
-                      '"Leque porro quisquam est qui dolorem consectetur, adipisci velit..."',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-50.sbh,           Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  "View and Manage:",
-                  style: AppTextStyles.textMbold(),
-                ),
-              ),
-              10.sbh,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    InkWell(
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('IRISH HOLIDAY',
+                              style: AppTextStyles.textSSemiBold()),
+                          4.sbh,
+                          Text('Plan your next escape',
+                              style: AppTextStyles.textXLBoldGreen()),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => _logoutPopUp(context),
+                      icon: const Icon(Icons.logout_rounded),
+                      color: AppColors.apppdarkGreenColor,
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        padding: const EdgeInsets.all(13),
+                      ),
+                      tooltip: 'Log out',
+                    ),
+                  ],
+                ),
+                24.sbh,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.ink, AppColors.apppdarkGreenColor],
+                    ),
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.apppdarkGreenColor
+                            .withCustomOpacity(0.24),
+                        blurRadius: 24,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: AppColors.accent,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: const Text(
+                          'YOUR JOURNEY STARTS HERE',
+                          style: TextStyle(
+                            color: AppColors.ink,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                      16.sbh,
+                      const Text(
+                        'Discover stays and holiday packages made for you.',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 25,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                32.sbh,
+                Text('What would you like to explore?',
+                    style: AppTextStyles.textMbold()),
+                6.sbh,
+                Text('Choose a category to start your inquiry.',
+                    style: AppTextStyles.textSGrey()),
+                18.sbh,
+                Row(
+                  children: [
+                    Expanded(
+                      child: CategoryCard(
+                        title: 'Hotels',
+                        subtitle: 'Find the perfect stay',
+                        icon: Icons.hotel_rounded,
                         onTap: () {
                           Provider.of<HotelInquiryProvider>(context,
                                   listen: false)
                               .clearAll();
-
                           Services.to(AppRoutes.hotelInquiryPage);
                         },
-                        child: CategoryCard(
-                            title: "Hotels", image: AppImages.homeImage)),
-                    InkWell(
-                        onTap: () {                               Provider.of<PackageInquiryProvider>(context, listen: false). clearAll();
-
+                      ),
+                    ),
+                    14.sbw,
+                    Expanded(
+                      child: CategoryCard(
+                        title: 'Packages',
+                        subtitle: 'Explore curated trips',
+                        icon: Icons.luggage_rounded,
+                        onTap: () {
+                          Provider.of<PackageInquiryProvider>(context,
+                                  listen: false)
+                              .clearAll();
                           Services.to(AppRoutes.packageInquiryPage);
                         },
-                        child: CategoryCard(
-                            title: "Packages", image: AppImages.homeImage)),
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -117,18 +150,43 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-Widget CategoryCard({required String title, required String image}) {
-  return Container(
-    width: 160,
-    height: 100,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
-      image: DecorationImage(image: AssetImage(image), fit: BoxFit.cover),
-    ),
-    child: Center(
-      child: Text(
-        title,
-        style: AppTextStyles.textMWhite(),
+Widget CategoryCard({
+  required String title,
+  required String subtitle,
+  required IconData icon,
+  required VoidCallback onTap,
+}) {
+  return Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(24),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        height: 172,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.softGreen,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Icon(icon, color: AppColors.apppdarkGreenColor, size: 26),
+            ),
+            const Spacer(),
+            Text(title, style: AppTextStyles.textMbold()),
+            5.sbh,
+            Text(subtitle, style: AppTextStyles.textSGrey()),
+          ],
+        ),
       ),
     ),
   );

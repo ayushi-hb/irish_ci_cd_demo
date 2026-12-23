@@ -31,13 +31,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      
       controller: widget.controller,
       keyboardType: widget.keyboardType,
       obscureText: widget.isPassword ? _obscureText : false,
       validator: widget.validator,
-                style: AppTextStyles.textM(),
-
+      style: AppTextStyles.textM(),
       decoration: InputDecoration(
         hintText: widget.hintText,
         hintStyle: AppTextStyles.textSGrey(),
@@ -56,30 +54,30 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 },
               )
             : null,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.sp),
-          borderSide:
-              BorderSide(color: Color.fromRGBO(39, 103, 89, 0.2), width: 1),
+          borderRadius: BorderRadius.circular(16.sp),
+          borderSide: const BorderSide(color: AppColors.line),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.sp),
-          borderSide:
-              BorderSide(color: Color.fromRGBO(39, 103, 89, 0.2), width: 1),
+          borderRadius: BorderRadius.circular(16.sp),
+          borderSide: const BorderSide(color: AppColors.line),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.sp),
+          borderRadius: BorderRadius.circular(16.sp),
           borderSide:
-              BorderSide(color: Color.fromRGBO(39, 103, 89, 0.2), width: 1.0),
+              const BorderSide(color: AppColors.apppdarkGreenColor, width: 2),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.sp),
-          borderSide:
-              BorderSide(color: Color.fromRGBO(39, 103, 89, 0.2), width: 1.0),
+          borderRadius: BorderRadius.circular(16.sp),
+          borderSide: const BorderSide(color: Colors.redAccent),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.sp),
-          borderSide:
-              BorderSide(color: Color.fromRGBO(39, 103, 89, 0.2), width: 1),
+          borderRadius: BorderRadius.circular(16.sp),
+          borderSide: const BorderSide(color: Colors.redAccent, width: 2),
         ),
       ),
     );
