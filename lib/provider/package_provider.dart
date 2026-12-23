@@ -184,7 +184,6 @@ class PackageInquiryProvider with ChangeNotifier {
     setLoading(true);
     notifyListeners();
     try {
-      Dio dio = Dio();
       String url = AppUrls.packageDetailApi;
 
       List<MultipartFile> photoFiles = [];
