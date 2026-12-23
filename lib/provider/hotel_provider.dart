@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -195,13 +194,13 @@ class HotelInquiryProvider extends ChangeNotifier {
 
   bool isLoading = false;
 
+  void setLoading(bool newVal) {
+    isLoading = newVal;
+    notifyListeners();
+  }
 
-  void setLoading(bool newVal) {isLoading = newVal;
-  notifyListeners();
-  } 
- 
   int pdfId = 0;
- HotelDetailModel hotelDetailList = HotelDetailModel();
+  HotelDetailModel hotelDetailList = HotelDetailModel();
   void setHotelDetailList(HotelDetailModel newValue) {
     hotelDetailList = newValue;
     notifyListeners();
@@ -212,7 +211,6 @@ class HotelInquiryProvider extends ChangeNotifier {
   Future<void> hotelDetailData({required BuildContext context}) async {
     setLoading(true);
     try {
-      Dio dio = Dio();
       String url = AppUrls.hotelDetail;
 
       List<MultipartFile> photoFiles = [];

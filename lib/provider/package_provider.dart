@@ -165,10 +165,11 @@ class PackageInquiryProvider with ChangeNotifier {
 
   bool isLoading = false;
 
+  void setLoading(bool newVal) {
+    isLoading = newVal;
+    notifyListeners();
+  }
 
-  void setLoading(bool newVal) {isLoading = newVal;
-  notifyListeners();
-  } 
   PackageDetailModel packageDetailList = PackageDetailModel();
   int pdfid = 0;
 

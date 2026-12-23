@@ -12,11 +12,11 @@ class LoginModel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['message'] = this.message;
-    if (this.user != null) {
-      data['user'] = this.user!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['message'] = message;
+    if (user != null) {
+      data['user'] = user!.toJson();
     }
     return data;
   }
@@ -24,10 +24,10 @@ class LoginModel {
 
 class User {
   int? id;
-  dynamic? name;
-  dynamic? email;
-  dynamic? contacts;
-  dynamic? emailVerifiedAt;
+  dynamic name;
+  dynamic email;
+  dynamic contacts;
+  dynamic emailVerifiedAt;
   int? isActive;
   int? isDeleted;
   String? createdAt;
@@ -57,16 +57,16 @@ class User {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['name'] = this.name;
-    data['email'] = this.email;
-    data['contacts'] = this.contacts;
-    data['email_verified_at'] = this.emailVerifiedAt;
-    data['is_active'] = this.isActive;
-    data['is_deleted'] = this.isDeleted;
-    data['created_at'] = this.createdAt;
-    data['updated_at'] = this.updatedAt;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['name'] = name;
+    data['email'] = email;
+    data['contacts'] = contacts;
+    data['email_verified_at'] = emailVerifiedAt;
+    data['is_active'] = isActive;
+    data['is_deleted'] = isDeleted;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
     return data;
   }
 }
