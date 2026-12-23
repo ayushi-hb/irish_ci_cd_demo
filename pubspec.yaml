@@ -45,7 +45,7 @@ dependencies:
   local_auth: ^2.3.0
   intl: any
   animate_do: ^3.3.4
-  google_fonts: ^6.2.1
+  google_fonts: ^8.0.0
   marquee: ^2.3.0
   skeletonizer: ^1.4.2
   search_page: ^2.3.0

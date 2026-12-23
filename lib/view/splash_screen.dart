@@ -20,11 +20,11 @@ class _SplashScreenState extends State<SplashScreen> {
     getStatus();
     super.initState();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
-      body:  Image.asset(
+      body: Image.asset(
         AppImages.splashBG,
         fit: BoxFit.fill,
         width: double.infinity,
@@ -38,12 +38,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
     Timer(const Duration(seconds: 3), () {
       if (connectivityResult == ConnectivityResult.none) {
-        Services.offAll( AppRoutes.noInternetView);
+        Services.offAll(AppRoutes.noInternetView);
       } else {
         if (isLoggedIn!) {
-          Services.offAll( AppRoutes.homePage);
+          Services.offAll(AppRoutes.homePage);
         } else {
-          Services.offAll( AppRoutes.loginPage);
+          Services.offAll(AppRoutes.loginPage);
         }
       }
     });
