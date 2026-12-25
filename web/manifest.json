@@ -1,11 +1,11 @@
 {
-    "name": "Roamly",
-    "short_name": "Roamly",
+    "name": "Roamora",
+    "short_name": "Roamora",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#173A35",
     "theme_color": "#276759",
-    "description": "Roamly - your offline travel inquiry companion.",
+    "description": "Roamora - your offline travel inquiry companion.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

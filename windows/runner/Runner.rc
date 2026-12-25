@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "Roamly" "\0"
+            VALUE "FileDescription", "Roamora" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "Roamly" "\0"
+            VALUE "InternalName", "Roamora" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "Roamly.exe" "\0"
-            VALUE "ProductName", "Roamly" "\0"
+            VALUE "OriginalFilename", "Roamora.exe" "\0"
+            VALUE "ProductName", "Roamora" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

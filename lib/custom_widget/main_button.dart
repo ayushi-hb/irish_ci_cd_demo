@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/utils/extensions.dart';
 import 'package:irish_holiday/values/text_styles.dart';

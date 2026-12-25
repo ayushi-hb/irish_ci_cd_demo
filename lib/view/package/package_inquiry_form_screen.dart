@@ -9,6 +9,8 @@ import 'package:irish_holiday/values/app_routes.dart';
 import 'package:provider/provider.dart';
 
 class PackageInquiryScreen extends StatelessWidget {
+  const PackageInquiryScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -139,12 +141,13 @@ class PackageInquiryScreen extends StatelessWidget {
                                 labelText: "Check-In Date",
                                 isReadOnly: true,
                                 onTap: () async {
-                                  DateTime? selectedDate =
-                                      await formProvider.selectCheckInDate(context);
+                                  DateTime? selectedDate = await formProvider
+                                      .selectCheckInDate(context);
                                   if (selectedDate != null) {
                                     formProvider.checkInDateController.text =
                                         "${selectedDate.day}-${selectedDate.month}-${selectedDate.year}";
-                                    formProvider.selectedCheckInDate = selectedDate;
+                                    formProvider.selectedCheckInDate =
+                                        selectedDate;
                                   }
                                 },
                                 controller: formProvider.checkInDateController,
@@ -164,7 +167,8 @@ class PackageInquiryScreen extends StatelessWidget {
                                 isReadOnly: true,
                                 onTap: () async {
                                   DateTime? selectedDate =
-                                      await formProvider.selectCheckOutDate(context,
+                                      await formProvider.selectCheckOutDate(
+                                          context,
                                           formProvider.selectedCheckInDate);
                                   if (selectedDate != null) {
                                     formProvider.checkOutDateController.text =

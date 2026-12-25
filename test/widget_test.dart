@@ -32,6 +32,7 @@ void main() {
         ),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 900));
 
     expect(find.text('Plan your next escape'), findsOneWidget);
     expect(find.text('Saved inquiries'), findsOneWidget);

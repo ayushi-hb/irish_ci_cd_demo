@@ -14,7 +14,7 @@ class HotelDetailsPdfScreen extends StatelessWidget {
   const HotelDetailsPdfScreen({super.key, required this.urlPdf});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(context) {
     return PopScope(
       canPop: false,
       child: Scaffold(
@@ -54,7 +54,7 @@ class HotelDetailsPdfScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPdfCard(HotelInquiryProvider provider, BuildContext context) {
+  Widget _buildPdfCard(HotelInquiryProvider provider, context) {
     return Container(
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(

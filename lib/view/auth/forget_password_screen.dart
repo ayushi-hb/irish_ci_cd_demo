@@ -15,6 +15,8 @@ import 'package:provider/provider.dart';
 class ForgetPasswordScreen extends StatelessWidget {
   final GlobalKey<FormState> forgrtPasswordEmailFormKey =
       GlobalKey<FormState>();
+
+  ForgetPasswordScreen({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(

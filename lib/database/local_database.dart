@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:path/path.dart';
+import 'package:irish_holiday/utils/smart_checklist_engine.dart';
 import 'package:sqflite/sqflite.dart';
 
 class LocalDatabase {
@@ -18,7 +19,7 @@ class LocalDatabase {
     final path = join(databasePath, 'irish_holiday.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 6,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE users (
@@ -73,8 +74,111 @@ class LocalDatabase {
             created_at TEXT NOT NULL
           )
         ''');
+        await _createChecklistTable(db);
+        await _createTripTable(db);
+        await _createChecklistProfileTable(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createChecklistTable(db);
+        }
+        if (oldVersion < 3) {
+          await _createTripTable(db);
+        }
+        if (oldVersion < 4) {
+          await _ensureChecklistDestinationColumn(db);
+        }
+        if (oldVersion < 5) {
+          await _ensureSmartChecklistColumns(db);
+          await _ensureTripProfileColumns(db);
+        }
+        if (oldVersion < 6) {
+          await _createChecklistProfileTable(db);
+          // Existing users already have a checklist for their saved trip.
+          await db.execute('''
+            INSERT OR IGNORE INTO checklist_profile
+              (destination, gender, age, updated_at)
+            SELECT TRIM(destination), gender, age, updated_at FROM trip_plan
+          ''');
+        }
       },
     );
+  }
+
+  static Future<void> _createChecklistTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS travel_checklist (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        destination TEXT NOT NULL DEFAULT 'General',
+        reason TEXT,
+        completed INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _ensureChecklistDestinationColumn(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(travel_checklist)');
+    final hasDestination =
+        columns.any((column) => column['name'] == 'destination');
+    if (!hasDestination) {
+      await db.execute(
+        "ALTER TABLE travel_checklist ADD COLUMN destination TEXT NOT NULL DEFAULT 'General'",
+      );
+    }
+  }
+
+  static Future<void> _ensureSmartChecklistColumns(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(travel_checklist)');
+    final names = columns.map((column) => column['name']).toSet();
+    if (!names.contains('reason')) {
+      await db.execute(
+        'ALTER TABLE travel_checklist ADD COLUMN reason TEXT',
+      );
+    }
+  }
+
+  static Future<void> _createTripTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS trip_plan (
+        id INTEGER PRIMARY KEY,
+        trip_name TEXT NOT NULL,
+        destination TEXT NOT NULL,
+        travel_date TEXT NOT NULL,
+        notes TEXT,
+        gender TEXT NOT NULL DEFAULT 'Prefer not to say',
+        age INTEGER NOT NULL DEFAULT 18,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  /// Age and gender used to build the checklist of each destination.
+  static Future<void> _createChecklistProfileTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS checklist_profile (
+        destination TEXT PRIMARY KEY,
+        gender TEXT NOT NULL,
+        age INTEGER NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _ensureTripProfileColumns(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(trip_plan)');
+    final names = columns.map((column) => column['name']).toSet();
+    if (!names.contains('gender')) {
+      await db.execute(
+        "ALTER TABLE trip_plan ADD COLUMN gender TEXT NOT NULL DEFAULT 'Prefer not to say'",
+      );
+    }
+    if (!names.contains('age')) {
+      await db.execute(
+        'ALTER TABLE trip_plan ADD COLUMN age INTEGER NOT NULL DEFAULT 18',
+      );
+    }
   }
 
   Future<int> insertUser({
@@ -179,6 +283,7 @@ class LocalDatabase {
         'photos': _decodePhotos(row['photos']),
       });
     }
+
     for (final row in packageRows) {
       history.add({
         ...row,
@@ -196,6 +301,174 @@ class LocalDatabase {
           (b['created_at'] as String).compareTo(a['created_at'] as String),
     );
     return history;
+  }
+
+  Future<List<Map<String, dynamic>>> getChecklist() async {
+    final db = await database;
+    return db.query(
+      'travel_checklist',
+      orderBy: 'completed ASC, created_at ASC',
+    );
+  }
+
+  /// Newest first.
+  Future<List<Map<String, dynamic>>> getChecklistProfiles() async {
+    final db = await database;
+    return db.query('checklist_profile', orderBy: 'updated_at DESC');
+  }
+
+  Future<int> addChecklistItem(
+    String title, {
+    String destination = 'General',
+  }) async {
+    final db = await database;
+    return db.insert(
+      'travel_checklist',
+      {
+        'title': title.trim(),
+        'destination':
+            destination.trim().isEmpty ? 'General' : destination.trim(),
+        'completed': 0,
+        'created_at': DateTime.now().toIso8601String(),
+      },
+    );
+  }
+
+  Future<void> toggleChecklistItem(int id, bool completed) async {
+    final db = await database;
+    await db.update(
+      'travel_checklist',
+      {'completed': completed ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> deleteChecklistItem(int id) async {
+    final db = await database;
+    await db.delete(
+      'travel_checklist',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> clearCompletedChecklist({String? destination}) async {
+    final db = await database;
+    if (destination == null || destination == 'All') {
+      await db.delete(
+        'travel_checklist',
+        where: 'completed = ?',
+        whereArgs: [1],
+      );
+    } else {
+      await db.delete(
+        'travel_checklist',
+        where: 'completed = ? AND destination = ?',
+        whereArgs: [1, destination],
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>?> getTripPlan() async {
+    final db = await database;
+    final rows = await db.query(
+      'trip_plan',
+      where: 'id = ?',
+      whereArgs: [1],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<void> saveTripPlan({
+    required String tripName,
+    required String destination,
+    required String travelDate,
+    required String notes,
+    required String gender,
+    required int age,
+  }) async {
+    final db = await database;
+    await db.insert(
+      'trip_plan',
+      {
+        'id': 1,
+        'trip_name': tripName.trim(),
+        'destination': destination.trim(),
+        'travel_date': travelDate,
+        'notes': notes.trim(),
+        'gender': gender,
+        'age': age,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    await seedTravelChecklist(
+      destination: destination,
+      gender: gender,
+      age: age,
+    );
+  }
+
+  Future<void> clearTripPlan() async {
+    final db = await database;
+    await db.delete('trip_plan', where: 'id = ?', whereArgs: [1]);
+  }
+
+  Future<void> seedTravelChecklist({
+    String destination = 'General',
+    String gender = 'Prefer not to say',
+    int age = 18,
+  }) async {
+    final db = await database;
+    final normalizedDestination =
+        destination.trim().isEmpty ? 'General' : destination.trim();
+    final recommendations = SmartChecklistEngine.recommend(
+      destination: normalizedDestination,
+      gender: gender,
+      age: age,
+    );
+    final existing = await db.query(
+      'travel_checklist',
+      columns: ['title', 'destination'],
+    );
+    final existingTitles = existing
+        .map(
+          (item) =>
+              '${item['destination'].toString().toLowerCase()}|${item['title'].toString().toLowerCase()}',
+        )
+        .toSet();
+    final now = DateTime.now();
+    await db.insert(
+      'checklist_profile',
+      {
+        'destination': normalizedDestination,
+        'gender': gender,
+        'age': age,
+        'updated_at': now.toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    for (var index = 0; index < recommendations.length; index++) {
+      final item = recommendations[index];
+      final title = item.title;
+      final key =
+          '${normalizedDestination.toLowerCase()}|${title.toLowerCase()}';
+      if (!existingTitles.contains(key)) {
+        await db.insert(
+          'travel_checklist',
+          {
+            'title': title,
+            'destination': normalizedDestination,
+            'reason': item.reason,
+            'completed': 0,
+            'created_at':
+                now.add(Duration(milliseconds: index)).toIso8601String(),
+          },
+        );
+      }
+    }
   }
 
   List<String> _decodePhotos(dynamic value) {

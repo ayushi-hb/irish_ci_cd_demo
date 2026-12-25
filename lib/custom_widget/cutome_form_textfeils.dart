@@ -16,7 +16,7 @@ class CustomFormTextFields extends StatefulWidget {
   final String? Function(String?)? validator;
   final int? maxLength;
 
-  const CustomFormTextFields(
+    CustomFormTextFields(
       {super.key,
       required this.labelText,
       this.onTap,

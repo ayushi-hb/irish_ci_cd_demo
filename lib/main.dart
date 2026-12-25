@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Roamly',
+        title: 'Roamora',
         onGenerateRoute: route.controller,
         navigatorKey: Services.navigatorKey,
         theme: AppStyles.lightTheme(context),

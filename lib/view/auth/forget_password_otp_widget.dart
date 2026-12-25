@@ -12,8 +12,10 @@ import 'package:irish_holiday/values/validation.dart';
 import 'package:provider/provider.dart';
 
 class FrogetPasswordEmailOTPDialog extends StatelessWidget {
-      final GlobalKey<FormState> forgrtPasswordOtpVerificationEmailFormKey =
-        GlobalKey<FormState>(); 
+  final GlobalKey<FormState> forgrtPasswordOtpVerificationEmailFormKey =
+      GlobalKey<FormState>();
+
+  FrogetPasswordEmailOTPDialog({super.key});
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
@@ -34,7 +36,7 @@ class FrogetPasswordEmailOTPDialog extends StatelessWidget {
           ),
           34.sbh,
           Text(
-            'Enter 4 digit email otp' + authProvider.forgetEmailController.text,
+            'Enter 4 digit email otp${authProvider.forgetEmailController.text}',
             style: AppTextStyles.textSGrey(),
             textAlign: TextAlign.center,
           ),
@@ -83,7 +85,7 @@ class FrogetPasswordEmailOTPDialog extends StatelessWidget {
                   21.sbh,
                   MainButton(
                     text: 'Verify',
-                    onPressed: () async{
+                    onPressed: () async {
                       _validateField(context, authProvider);
                     },
                   ),
@@ -110,7 +112,8 @@ void _validateField(BuildContext context, AuthProvider authProvider) {
   } else if (authProvider.forgetPasswordEmailOtpController.text
           .toString()
           .trim()
-          .length < 4) {
+          .length <
+      4) {
     Services.snackBarError(
       context,
       "OTP Must have 4 digits",
@@ -128,7 +131,7 @@ void _validateField(BuildContext context, AuthProvider authProvider) {
     );
   } else {
     Services.to(AppRoutes.newPasswordView);
-     _verifyEmail(context, authProvider);
+    _verifyEmail(context, authProvider);
   }
 }
 

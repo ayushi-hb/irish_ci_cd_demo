@@ -44,7 +44,7 @@ class _InquiryHistoryScreenState extends State<InquiryHistoryScreen> {
       body: MainImage(
         child: Column(
           children: [
-            const MainAppbar(title: 'Saved inquiries'),
+             MainAppbar(title: 'Saved inquiries'),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
               child: TextField(

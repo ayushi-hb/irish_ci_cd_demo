@@ -9,7 +9,7 @@ class MainAppbar extends StatelessWidget {
   final bool isBackButton;
   final Widget trailing;
 
-  const MainAppbar({
+    MainAppbar({
     super.key,
     required this.title,
     this.isBackButton = true,

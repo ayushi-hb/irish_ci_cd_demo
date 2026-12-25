@@ -1,4 +1,4 @@
-package com.example.irish_holiday
+package com.roamora.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -80,21 +80,19 @@ class HotelInquiryProvider extends ChangeNotifier {
       return;
     }
 
-    final List<XFile>? pickedFiles = await picker.pickMultiImage();
+    final List<XFile> pickedFiles = await picker.pickMultiImage();
 
-    if (pickedFiles != null) {
-      int remainingSlots = 10 - _images.length;
-      int imagesToAdd = pickedFiles.length > remainingSlots
-          ? remainingSlots
-          : pickedFiles.length;
+    int remainingSlots = 10 - _images.length;
+    int imagesToAdd = pickedFiles.length > remainingSlots
+        ? remainingSlots
+        : pickedFiles.length;
 
-      for (int i = 0; i < imagesToAdd; i++) {
-        _images.add(File(pickedFiles[i].path));
-      }
-
-      notifyListeners();
+    for (int i = 0; i < imagesToAdd; i++) {
+      _images.add(File(pickedFiles[i].path));
     }
 
+    notifyListeners();
+  
     if (_images.length >= 10) {
       _showLimitDialog(context);
     }

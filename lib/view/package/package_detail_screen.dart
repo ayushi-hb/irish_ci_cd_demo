@@ -287,7 +287,7 @@ class _PackageInquiryDetailScreenState
               padding: EdgeInsets.only(right: 8),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Container(
+                child: SizedBox(
                   width: 100,
                   height: 100,
                   child: Image.file(
@@ -299,7 +299,7 @@ class _PackageInquiryDetailScreenState
                 ),
               ),
             );
-          }).toList(),
+          }),
           GestureDetector(
             onTap: () {
               Navigator.push(

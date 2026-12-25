@@ -13,7 +13,9 @@ import 'package:provider/provider.dart';
 class EmailOTPDialog extends StatelessWidget {
 
  final GlobalKey<FormState> signUpOtpVerificationEmailFormKey =
-        GlobalKey<FormState>(); 
+        GlobalKey<FormState>();
+
+  EmailOTPDialog({super.key}); 
   @override
   Widget build(BuildContext context) {
     final authProvider =
