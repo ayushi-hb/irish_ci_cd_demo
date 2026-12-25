@@ -1,4 +1,3 @@
-import 'package:irish_holiday/utils/outfit_mood_board.dart';
 import 'package:irish_holiday/utils/smart_checklist_engine.dart';
 
 enum PlaceTrait {
@@ -24,7 +23,6 @@ class ChecklistPlace {
 
   /// Clothing or craft the place is known for, shown on the outfit board.
   final SmartChecklistItem? localStyle;
-  final OutfitRegion? outfitRegion;
 
   const ChecklistPlace(
     this.keywords,
@@ -32,7 +30,6 @@ class ChecklistPlace {
     this.items = const [],
     this.international = false,
     this.localStyle,
-    this.outfitRegion,
   });
 }
 
@@ -53,7 +50,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['goa'],
     {PlaceTrait.beach, PlaceTrait.tropical},
-    outfitRegion: OutfitRegion.india,
     localStyle: SmartChecklistItem(
         'Linen and bright prints', 'Easy for beach shacks and markets.'),
     items: [
@@ -64,7 +60,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['kerala', 'munnar', 'kochi', 'cochin', 'alleppey', 'alappuzha', 'wayanad'],
     {PlaceTrait.tropical, PlaceTrait.rainy, PlaceTrait.modestDress},
-    outfitRegion: OutfitRegion.india,
     localStyle:
         SmartChecklistItem('Kasavu cotton', 'Cream cotton with a gold border.'),
     items: [
@@ -82,7 +77,6 @@ const _places = <ChecklistPlace>[
       'pushkar',
     ],
     {PlaceTrait.hot, PlaceTrait.modestDress},
-    outfitRegion: OutfitRegion.india,
     localStyle: SmartChecklistItem(
         'Bandhani and mojari', 'Tie-dye scarves and embroidered shoes.'),
     items: [
@@ -95,7 +89,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['gujarat', 'ahmedabad', 'kutch', 'dwarka', 'somnath', 'gir'],
     {PlaceTrait.hot, PlaceTrait.modestDress},
-    outfitRegion: OutfitRegion.india,
     localStyle: SmartChecklistItem(
         'Kutch embroidery', 'Mirror-work jackets, scarves and bags.'),
     items: [
@@ -106,7 +99,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['delhi', 'agra', 'taj mahal'],
     {PlaceTrait.city, PlaceTrait.modestDress},
-    outfitRegion: OutfitRegion.india,
     items: [
       SmartChecklistItem(
           'Pollution mask', 'Air quality can be poor, mainly in winter.'),
@@ -117,17 +109,14 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['mumbai', 'bombay'],
     {PlaceTrait.city, PlaceTrait.tropical},
-    outfitRegion: OutfitRegion.india,
   ),
   ChecklistPlace(
     ['bengaluru', 'bangalore', 'hyderabad', 'pune', 'chennai', 'kolkata'],
     {PlaceTrait.city},
-    outfitRegion: OutfitRegion.india,
   ),
   ChecklistPlace(
     ['varanasi', 'ayodhya', 'amritsar', 'tirupati', 'puri', 'shirdi'],
     {PlaceTrait.modestDress},
-    outfitRegion: OutfitRegion.india,
     localStyle: SmartChecklistItem(
         'Handwoven silk', 'Look for Banarasi and temple-town weaves.'),
     items: [
@@ -145,7 +134,6 @@ const _places = <ChecklistPlace>[
       PlaceTrait.highAltitude,
       PlaceTrait.modestDress,
     },
-    outfitRegion: OutfitRegion.india,
     items: [
       SmartChecklistItem(
           'Yatra registration', 'Check registration rules before you travel.'),
@@ -154,7 +142,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['uttarakhand', 'rishikesh', 'haridwar', 'mussoorie', 'nainital'],
     {PlaceTrait.mountain, PlaceTrait.mild, PlaceTrait.modestDress},
-    outfitRegion: OutfitRegion.india,
     items: [
       SmartChecklistItem(
           'Quick-dry clothes', 'Useful for rafting and river bathing.'),
@@ -163,14 +150,12 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['himachal', 'manali', 'shimla', 'dharamshala', 'kasol'],
     {PlaceTrait.cold, PlaceTrait.mountain},
-    outfitRegion: OutfitRegion.india,
     localStyle: SmartChecklistItem(
         'Kullu shawl', 'Warm wool with bright geometric borders.'),
   ),
   ChecklistPlace(
     ['spiti', 'ladakh', 'leh'],
     {PlaceTrait.cold, PlaceTrait.mountain, PlaceTrait.highAltitude},
-    outfitRegion: OutfitRegion.india,
     items: [
       SmartChecklistItem(
           'Area permits', 'Check permit rules for restricted border areas.'),
@@ -183,7 +168,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['kashmir', 'srinagar', 'gulmarg', 'pahalgam'],
     {PlaceTrait.cold, PlaceTrait.mountain, PlaceTrait.modestDress},
-    outfitRegion: OutfitRegion.india,
     localStyle: SmartChecklistItem(
         'Pheran and pashmina', 'A loose wool robe and fine warm shawls.'),
     items: [
@@ -194,7 +178,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['sikkim', 'gangtok', 'darjeeling'],
     {PlaceTrait.cold, PlaceTrait.mountain},
-    outfitRegion: OutfitRegion.india,
     items: [
       SmartChecklistItem(
           'Passport-size photos', 'Often needed for area permits.'),
@@ -203,12 +186,10 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['meghalaya', 'shillong', 'cherrapunji', 'assam', 'kaziranga'],
     {PlaceTrait.rainy, PlaceTrait.wildlife, PlaceTrait.mountain},
-    outfitRegion: OutfitRegion.india,
   ),
   ChecklistPlace(
     ['andaman', 'havelock', 'port blair', 'lakshadweep'],
     {PlaceTrait.beach, PlaceTrait.tropical},
-    outfitRegion: OutfitRegion.india,
     items: [
       SmartChecklistItem('Ferry tickets', 'Book island transfers in advance.'),
       SmartChecklistItem('Extra cash', 'ATMs are limited on small islands.'),
@@ -217,7 +198,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['ooty', 'kodaikanal', 'coorg'],
     {PlaceTrait.mountain, PlaceTrait.mild, PlaceTrait.rainy},
-    outfitRegion: OutfitRegion.india,
   ),
 
   // Middle East and Africa
@@ -338,7 +318,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['japan', 'tokyo', 'kyoto', 'osaka'],
     {PlaceTrait.city, PlaceTrait.mild},
-    outfitRegion: OutfitRegion.japan,
     localStyle: SmartChecklistItem(
         'Yukata', 'A light cotton robe, easy to rent for a day.'),
     international: true,
@@ -389,7 +368,6 @@ const _places = <ChecklistPlace>[
   ChecklistPlace(
     ['uk', 'london', 'england', 'scotland', 'edinburgh', 'wales'],
     {PlaceTrait.city, PlaceTrait.rainy, PlaceTrait.mild},
-    outfitRegion: OutfitRegion.uk,
     localStyle: SmartChecklistItem(
         'Tweed and tartan', 'Classic wool layers, great in Scotland.'),
     international: true,
