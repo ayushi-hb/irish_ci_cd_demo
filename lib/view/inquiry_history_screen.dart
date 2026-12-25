@@ -4,58 +4,49 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:irish_holiday/custom_widget/main_appbar.dart';
 import 'package:irish_holiday/custom_widget/main_bg_img.dart';
-import 'package:irish_holiday/database/local_database.dart';
+import 'package:irish_holiday/provider/inquiry_history_provider.dart';
 import 'package:irish_holiday/utils/extensions.dart';
 import 'package:irish_holiday/utils/services.dart';
 import 'package:irish_holiday/values/colors.dart';
 import 'package:irish_holiday/values/text_styles.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:provider/provider.dart';
 
-class InquiryHistoryScreen extends StatefulWidget {
+class InquiryHistoryScreen extends StatelessWidget {
   const InquiryHistoryScreen({super.key});
 
   @override
-  State<InquiryHistoryScreen> createState() => _InquiryHistoryScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => InquiryHistoryProvider()..load(),
+      child: const _InquiryHistoryView(),
+    );
+  }
 }
 
-class _InquiryHistoryScreenState extends State<InquiryHistoryScreen> {
-  late Future<List<Map<String, dynamic>>> _historyFuture;
-  String _filter = 'All';
-  String _search = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _reload();
-  }
-
-  void _reload() {
-    _historyFuture = LocalDatabase.instance.getInquiryHistory();
-  }
-
-  Future<void> _refresh() async {
-    setState(_reload);
-    await _historyFuture;
-  }
+class _InquiryHistoryView extends StatelessWidget {
+  const _InquiryHistoryView();
 
   @override
   Widget build(BuildContext context) {
+    final history = context.watch<InquiryHistoryProvider>();
     return Scaffold(
       body: MainImage(
         child: Column(
           children: [
-             MainAppbar(title: 'Saved inquiries'),
+            MainAppbar(title: 'Saved inquiries'),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
               child: TextField(
-                onChanged: (value) => setState(() => _search = value.trim()),
+                controller: history.searchController,
+                onChanged: history.setSearch,
                 decoration: InputDecoration(
                   hintText: 'Search destination or name',
                   prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _search.isEmpty
+                  suffixIcon: history.search.isEmpty
                       ? null
                       : IconButton(
-                          onPressed: () => setState(() => _search = ''),
+                          onPressed: history.clearSearch,
                           icon: const Icon(Icons.close_rounded),
                         ),
                 ),
@@ -65,13 +56,13 @@ class _InquiryHistoryScreenState extends State<InquiryHistoryScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: ['All', 'Hotels', 'Packages'].map((filter) {
-                  final selected = _filter == filter;
+                  final selected = history.filter == filter;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
                       label: Text(filter),
                       selected: selected,
-                      onSelected: (_) => setState(() => _filter = filter),
+                      onSelected: (_) => history.setFilter(filter),
                       selectedColor: AppColors.apppdarkGreenColor,
                       labelStyle: TextStyle(
                         color: selected ? Colors.white : AppColors.ink,
@@ -88,35 +79,31 @@ class _InquiryHistoryScreenState extends State<InquiryHistoryScreen> {
             ),
             10.sbh,
             Expanded(
-              child: FutureBuilder<List<Map<String, dynamic>>>(
-                future: _historyFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
+              child: Builder(
+                builder: (context) {
+                  if (history.loading) {
                     return const Center(child: CircularProgressIndicator());
                   }
-                  if (snapshot.hasError) {
-                    return _ErrorState(onRetry: _refresh);
+                  if (history.hasError) {
+                    return _ErrorState(onRetry: history.load);
                   }
-                  final items = _filtered(snapshot.data ?? []);
+                  final items = history.items;
                   if (items.isEmpty) {
                     return _EmptyState(
-                      hasSearch: _search.isNotEmpty || _filter != 'All',
-                      onClear: () => setState(() {
-                        _search = '';
-                        _filter = 'All';
-                      }),
+                      hasSearch: history.hasActiveFilter,
+                      onClear: history.clearFilters,
                     );
                   }
                   return RefreshIndicator(
-                    onRefresh: _refresh,
+                    onRefresh: history.load,
                     child: ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                       itemCount: items.length,
                       separatorBuilder: (_, __) => 12.sbh,
                       itemBuilder: (_, index) => _InquiryCard(
                         item: items[index],
-                        onOpen: () => _showDetails(items[index]),
-                        onDelete: () => _confirmDelete(items[index]),
+                        onOpen: () => _showDetails(context, items[index]),
+                        onDelete: () => _confirmDelete(context, items[index]),
                       ),
                     ),
                   );
@@ -129,19 +116,11 @@ class _InquiryHistoryScreenState extends State<InquiryHistoryScreen> {
     );
   }
 
-  List<Map<String, dynamic>> _filtered(List<Map<String, dynamic>> history) {
-    return history.where((item) {
-      final typeMatches = _filter == 'All' ||
-          (_filter == 'Hotels' && item['type'] == 'hotel') ||
-          (_filter == 'Packages' && item['type'] == 'package');
-      final searchable =
-          item.values.where((value) => value is! List).join(' ').toLowerCase();
-      return typeMatches &&
-          (_search.isEmpty || searchable.contains(_search.toLowerCase()));
-    }).toList();
-  }
-
-  Future<void> _confirmDelete(Map<String, dynamic> item) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    Map<String, dynamic> item,
+  ) async {
+    final history = context.read<InquiryHistoryProvider>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
@@ -165,41 +144,24 @@ class _InquiryHistoryScreenState extends State<InquiryHistoryScreen> {
       return;
     }
     try {
-      if (item['type'] == 'hotel') {
-        await LocalDatabase.instance.deleteHotelInquiry(item['id'] as int);
-      } else {
-        await LocalDatabase.instance.deletePackageInquiry(item['id'] as int);
-      }
-      await _deleteLocalFiles(item);
-      if (mounted) {
+      await history.delete(item);
+      if (context.mounted) {
         Services.snackBarSuccess(context, 'Inquiry deleted.');
-        await _refresh();
       }
     } catch (_) {
-      if (mounted) {
+      if (context.mounted) {
         Services.snackBarError(context, 'Unable to delete inquiry.');
       }
     }
   }
 
-  Future<void> _deleteLocalFiles(Map<String, dynamic> item) async {
-    final paths = <String>[
-      item['pdf_path']?.toString() ?? '',
-      ...(item['photos'] as List<dynamic>? ?? [])
-          .map((photo) => photo.toString()),
-    ];
-    for (final path in paths.where((path) => path.isNotEmpty)) {
-      final file = File(path);
-      if (await file.exists()) {
-        await file.delete();
-      }
-    }
-  }
-
-  Future<void> _openPdf(Map<String, dynamic> item) async {
+  Future<void> _openPdf(
+    BuildContext context,
+    Map<String, dynamic> item,
+  ) async {
     final path = item['pdf_path']?.toString() ?? '';
     if (path.isEmpty || !await File(path).exists()) {
-      if (mounted) {
+      if (context.mounted) {
         Services.snackBarError(context, 'Saved PDF is not available.');
       }
       return;
@@ -207,14 +169,14 @@ class _InquiryHistoryScreenState extends State<InquiryHistoryScreen> {
     await OpenFilex.open(path);
   }
 
-  void _showDetails(Map<String, dynamic> item) {
+  void _showDetails(BuildContext context, Map<String, dynamic> item) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => _DetailsSheet(
         item: item,
-        onOpenPdf: () => _openPdf(item),
+        onOpenPdf: () => _openPdf(context, item),
       ),
     );
   }

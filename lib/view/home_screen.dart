@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:irish_holiday/custom_widget/main_bg_img.dart';
-import 'package:irish_holiday/database/local_database.dart';
+import 'package:irish_holiday/provider/home_provider.dart';
 import 'package:irish_holiday/provider/hotel_provider.dart';
 import 'package:irish_holiday/provider/package_provider.dart';
 import 'package:irish_holiday/utils/extensions.dart';
@@ -12,36 +12,30 @@ import 'package:irish_holiday/values/text_styles.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => HomeProvider()..load(),
+      child: const _HomeView(),
+    );
+  }
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  late Future<List<Map<String, dynamic>>> _historyFuture;
-  late Future<List<Map<String, dynamic>>> _checklistFuture;
-  late Future<Map<String, dynamic>?> _tripFuture;
+class _HomeView extends StatelessWidget {
+  const _HomeView();
 
-  @override
-  void initState() {
-    super.initState();
-    _historyFuture = LocalDatabase.instance.getInquiryHistory();
-    _checklistFuture = LocalDatabase.instance.getChecklist();
-    _tripFuture = LocalDatabase.instance.getTripPlan();
-  }
-
-  void _refreshHistory() {
-    setState(() {
-      _historyFuture = LocalDatabase.instance.getInquiryHistory();
-      _checklistFuture = LocalDatabase.instance.getChecklist();
-      _tripFuture = LocalDatabase.instance.getTripPlan();
-    });
+  Future<void> _open(BuildContext context, String page) async {
+    final home = context.read<HomeProvider>();
+    await Navigator.pushNamed(context, page);
+    await home.load();
   }
 
   @override
   Widget build(BuildContext context) {
+    final home = context.watch<HomeProvider>();
     return Scaffold(
       backgroundColor: AppColors.warmCream,
       body: MainImage(
@@ -138,63 +132,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 32.sbh,
                 FadeSlideIn(
                   delay: Duration(milliseconds: 170),
-                  child: FutureBuilder<Map<String, dynamic>?>(
-                    future: _tripFuture,
-                    builder: (context, snapshot) {
-                      return _NextTripCard(
-                        plan: snapshot.data,
-                        onTap: () async {
-                          await Navigator.pushNamed(
-                              context, AppRoutes.tripPlannerPage);
-                          if (mounted) {
-                            _refreshHistory();
-                          }
-                        },
-                      );
-                    },
+                  child: _NextTripCard(
+                    plan: home.tripPlan,
+                    onTap: () => _open(context, AppRoutes.tripPlannerPage),
                   ),
                 ),
                 24.sbh,
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 230),
-                  child: FutureBuilder<List<Map<String, dynamic>>>(
-                    future: _historyFuture,
-                    builder: (context, snapshot) {
-                      final count = snapshot.data?.length ?? 0;
-                      return _HistoryCard(
-                        count: count,
-                        onTap: () async {
-                          await Navigator.pushNamed(
-                              context, AppRoutes.inquiryHistoryPage);
-                          if (mounted) {
-                            _refreshHistory();
-                          }
-                        },
-                      );
-                    },
+                  child: _HistoryCard(
+                    count: home.inquiryCount,
+                    onTap: () => _open(context, AppRoutes.inquiryHistoryPage),
                   ),
                 ),
                 24.sbh,
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 290),
-                  child: FutureBuilder<List<Map<String, dynamic>>>(
-                    future: _checklistFuture,
-                    builder: (context, snapshot) {
-                      final items = snapshot.data ?? [];
-                      final completed =
-                          items.where((item) => item['completed'] == 1).length;
-                      return _ChecklistCard(
-                        total: items.length,
-                        completed: completed,
-                        onTap: () async {
-                          await Navigator.pushNamed(
-                              context, AppRoutes.travelChecklistPage);
-                          if (mounted) {
-                            _refreshHistory();
-                          }
-                        },
-                      );
-                    },
+                  child: _ChecklistCard(
+                    total: home.checklistTotal,
+                    completed: home.checklistCompleted,
+                    onTap: () => _open(context, AppRoutes.travelChecklistPage),
                   ),
                 ),
                 24.sbh,

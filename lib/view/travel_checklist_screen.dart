@@ -2,107 +2,38 @@ import 'package:flutter/material.dart';
 import 'package:irish_holiday/custom_widget/main_appbar.dart';
 import 'package:irish_holiday/custom_widget/main_bg_img.dart';
 import 'package:irish_holiday/custom_widget/outfit_mood_board_card.dart';
-import 'package:irish_holiday/database/local_database.dart';
+import 'package:irish_holiday/provider/checklist_provider.dart';
 import 'package:irish_holiday/utils/extensions.dart';
 import 'package:irish_holiday/utils/services.dart';
 import 'package:irish_holiday/values/colors.dart';
 import 'package:irish_holiday/values/text_styles.dart';
+import 'package:provider/provider.dart';
 
-class TravelChecklistScreen extends StatefulWidget {
-  TravelChecklistScreen({super.key});
+class TravelChecklistScreen extends StatelessWidget {
+  const TravelChecklistScreen({super.key});
 
   @override
-  State<TravelChecklistScreen> createState() => _TravelChecklistScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => ChecklistProvider()..load(),
+      child: const _TravelChecklistView(),
+    );
+  }
 }
 
-class _TravelChecklistScreenState extends State<TravelChecklistScreen> {
-  final TextEditingController _controller = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
-  late Future<List<Map<String, dynamic>>> _itemsFuture;
-  List<Map<String, dynamic>> _profiles = [];
-  String _destinationFilter = 'All';
-  String _currentDestination = 'General';
+class _TravelChecklistView extends StatelessWidget {
+  const _TravelChecklistView();
 
-  @override
-  void initState() {
-    super.initState();
-    _reload();
-    _loadCurrentDestination();
-    _loadProfiles();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  void _reload() {
-    _itemsFuture = LocalDatabase.instance.getChecklist();
-  }
-
-  Future<void> _loadCurrentDestination() async {
-    final plan = await LocalDatabase.instance.getTripPlan();
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      _currentDestination =
-          plan?['destination']?.toString().trim().isNotEmpty == true
-              ? plan!['destination'].toString()
-              : 'General';
-    });
-  }
-
-  Future<void> _loadProfiles() async {
-    final profiles = await LocalDatabase.instance.getChecklistProfiles();
-    if (mounted) {
-      setState(() => _profiles = profiles);
-    }
-  }
-
-  /// Profile of the selected destination, or the newest one under "All".
-  Map<String, dynamic>? _activeProfile(List<String> destinations) {
-    for (final profile in _profiles) {
-      final destination = profile['destination'];
-      if (_destinationFilter == 'All'
-          ? destinations.contains(destination)
-          : destination == _destinationFilter) {
-        return profile;
-      }
-    }
-    return null;
-  }
-
-  Future<void> _refresh() async {
-    setState(_reload);
-    await _itemsFuture;
-  }
-
-  Future<void> _addItem() async {
-    final title = _controller.text.trim();
-    if (title.isEmpty) {
+  Future<void> _addItem(BuildContext context) async {
+    final added = await context.read<ChecklistProvider>().addItem();
+    if (!added && context.mounted) {
       Services.snackBarError(context, 'Enter a checklist item.');
-      return;
     }
-    await LocalDatabase.instance.addChecklistItem(
-      title,
-      destination: _currentDestination,
-    );
-    _controller.clear();
-    await _refresh();
-  }
-
-  Future<void> _clearCompleted() async {
-    await LocalDatabase.instance.clearCompletedChecklist(
-      destination: _destinationFilter,
-    );
-    await _refresh();
   }
 
   @override
   Widget build(BuildContext context) {
+    final checklist = context.watch<ChecklistProvider>();
     return Scaffold(
       body: MainImage(
         child: Column(
@@ -114,9 +45,9 @@ class _TravelChecklistScreenState extends State<TravelChecklistScreen> {
                 children: [
                   Expanded(
                     child: TextField(
-                      controller: _controller,
-                      focusNode: _focusNode,
-                      onSubmitted: (_) => _addItem(),
+                      controller: checklist.itemController,
+                      focusNode: checklist.itemFocusNode,
+                      onSubmitted: (_) => _addItem(context),
                       decoration: InputDecoration(
                         hintText: 'Add passport, charger, tickets...',
                         prefixIcon: Icon(Icons.add_task_rounded),
@@ -125,7 +56,7 @@ class _TravelChecklistScreenState extends State<TravelChecklistScreen> {
                   ),
                   10.sbw,
                   IconButton.filled(
-                    onPressed: _addItem,
+                    onPressed: () => _addItem(context),
                     icon: Icon(Icons.add_rounded),
                     tooltip: 'Add item',
                     style: IconButton.styleFrom(
@@ -138,39 +69,25 @@ class _TravelChecklistScreenState extends State<TravelChecklistScreen> {
               ),
             ),
             Expanded(
-              child: FutureBuilder<List<Map<String, dynamic>>>(
-                future: _itemsFuture,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
+              child: Builder(
+                builder: (context) {
+                  if (checklist.loading) {
                     return Center(child: CircularProgressIndicator());
                   }
-                  final items = snapshot.data ?? [];
-                  if (items.isEmpty) {
+                  if (checklist.isEmpty) {
                     return _EmptyChecklist(
-                      onAdd: () => _focusNode.requestFocus(),
+                      onAdd: checklist.itemFocusNode.requestFocus,
                     );
                   }
-                  final destinations = items
-                      .map((item) => item['destination'].toString())
-                      .toSet()
-                      .toList()
-                    ..sort();
-                  final visibleItems = _destinationFilter == 'All'
-                      ? items
-                      : items
-                          .where(
-                            (item) => item['destination'] == _destinationFilter,
-                          )
-                          .toList();
-                  final profile = _activeProfile(destinations);
-                  final completed = visibleItems
-                      .where((item) => item['completed'] == 1)
-                      .length;
+                  final destinations = checklist.destinations;
+                  final visibleItems = checklist.visibleItems;
+                  final completed = checklist.completedCount;
+                  final profile = checklist.activeProfile;
                   final progress = visibleItems.isEmpty
                       ? 0.0
                       : completed / visibleItems.length;
                   return RefreshIndicator(
-                    onRefresh: _refresh,
+                    onRefresh: checklist.load,
                     child: ListView(
                       padding: EdgeInsets.fromLTRB(20, 8, 20, 32),
                       children: [
@@ -194,7 +111,7 @@ class _TravelChecklistScreenState extends State<TravelChecklistScreen> {
                                   ),
                                   if (completed > 0)
                                     TextButton(
-                                      onPressed: _clearCompleted,
+                                      onPressed: checklist.clearCompleted,
                                       child: Text('Clear completed'),
                                     ),
                                 ],
@@ -219,18 +136,19 @@ class _TravelChecklistScreenState extends State<TravelChecklistScreen> {
                             runSpacing: 8,
                             children: [
                               for (final destination in [
-                                'All',
+                                ChecklistProvider.allDestinations,
                                 ...destinations,
                               ])
                                 ChoiceChip(
                                   label: Text(destination),
-                                  selected: _destinationFilter == destination,
-                                  onSelected: (_) => setState(
-                                    () => _destinationFilter = destination,
-                                  ),
+                                  selected: checklist.destinationFilter ==
+                                      destination,
+                                  onSelected: (_) =>
+                                      checklist.selectDestination(destination),
                                   selectedColor: AppColors.apppdarkGreenColor,
                                   labelStyle: TextStyle(
-                                    color: _destinationFilter == destination
+                                    color: checklist.destinationFilter ==
+                                            destination
                                         ? Colors.white
                                         : AppColors.ink,
                                     fontWeight: FontWeight.w600,
@@ -251,18 +169,10 @@ class _TravelChecklistScreenState extends State<TravelChecklistScreen> {
                         for (final item in visibleItems)
                           _ChecklistTile(
                             item: item,
-                            onToggle: (value) async {
-                              await LocalDatabase.instance.toggleChecklistItem(
-                                item['id'] as int,
-                                value,
-                              );
-                              await _refresh();
-                            },
-                            onDelete: () async {
-                              await LocalDatabase.instance
-                                  .deleteChecklistItem(item['id'] as int);
-                              await _refresh();
-                            },
+                            onToggle: (value) =>
+                                checklist.toggleItem(item['id'] as int, value),
+                            onDelete: () =>
+                                checklist.deleteItem(item['id'] as int),
                           ),
                       ],
                     ),

@@ -19,11 +19,11 @@ void main() async {
         'e06b1afd38ddb78b3f87842adc69bd243286f24c7b4ba9c94aaedf366fa064e6',
   );
 
-  runApp(const MyApp());
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {

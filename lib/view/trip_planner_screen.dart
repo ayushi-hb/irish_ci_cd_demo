@@ -2,168 +2,122 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:irish_holiday/custom_widget/main_appbar.dart';
 import 'package:irish_holiday/custom_widget/main_bg_img.dart';
-import 'package:irish_holiday/database/local_database.dart';
+import 'package:irish_holiday/provider/trip_planner_provider.dart';
 import 'package:irish_holiday/utils/extensions.dart';
 import 'package:irish_holiday/utils/services.dart';
 import 'package:irish_holiday/values/colors.dart';
 import 'package:irish_holiday/values/text_styles.dart';
+import 'package:provider/provider.dart';
 
-class TripPlannerScreen extends StatefulWidget {
-    TripPlannerScreen({super.key});
+class TripPlannerScreen extends StatelessWidget {
+  const TripPlannerScreen({super.key});
 
   @override
-  State<TripPlannerScreen> createState() => _TripPlannerScreenState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => TripPlannerProvider()..load(),
+      child: const _TripPlannerView(),
+    );
+  }
 }
 
-class _TripPlannerScreenState extends State<TripPlannerScreen> {
-  final _tripNameController = TextEditingController();
-  final _destinationController = TextEditingController();
-  final _notesController = TextEditingController();
-  final _ageController = TextEditingController(text: '18');
-  DateTime? _travelDate;
-  String _gender = 'Prefer not to say';
-  bool _loading = true;
+class _TripPlannerView extends StatelessWidget {
+  const _TripPlannerView();
 
-  @override
-  void initState() {
-    super.initState();
-    _loadPlan();
-  }
-
-  @override
-  void dispose() {
-    _tripNameController.dispose();
-    _destinationController.dispose();
-    _notesController.dispose();
-    _ageController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _loadPlan() async {
-    final plan = await LocalDatabase.instance.getTripPlan();
-    if (!mounted) {
-      return;
-    }
-    if (plan != null) {
-      _tripNameController.text = plan['trip_name'].toString();
-      _destinationController.text = plan['destination'].toString();
-      _notesController.text = plan['notes']?.toString() ?? '';
-      _gender = plan['gender']?.toString() ?? 'Prefer not to say';
-      _ageController.text = plan['age']?.toString() ?? '18';
-      _travelDate = DateTime.tryParse(plan['travel_date'].toString());
-    }
-    setState(() => _loading = false);
-  }
-
-  Future<void> _pickDate() async {
+  Future<void> _pickDate(BuildContext context) async {
+    final trip = context.read<TripPlannerProvider>();
     final date = await showDatePicker(
       context: context,
-      initialDate: _travelDate ?? DateTime.now(),
-      firstDate: DateTime.now().subtract(  Duration(days: 1)),
+      initialDate: trip.travelDate ?? DateTime.now(),
+      firstDate: DateTime.now().subtract(Duration(days: 1)),
       lastDate: DateTime(2100),
       helpText: 'Choose travel date',
     );
     if (date != null) {
-      setState(() => _travelDate = date);
+      trip.setTravelDate(date);
     }
   }
 
-  Future<void> _save() async {
-    final tripName = _tripNameController.text.trim();
-    final destination = _destinationController.text.trim();
-    final age = int.tryParse(_ageController.text.trim());
-    if (tripName.isEmpty ||
-        destination.isEmpty ||
-        _travelDate == null ||
-        age == null ||
-        age < 1 ||
-        age > 120) {
-      Services.snackBarError(
-        context,
-        'Add trip name, destination and travel date.',
-      );
+  Future<void> _save(BuildContext context) async {
+    final saved = await context.read<TripPlannerProvider>().save();
+    if (!context.mounted) {
       return;
     }
-    await LocalDatabase.instance.saveTripPlan(
-      tripName: tripName,
-      destination: destination,
-      travelDate: _travelDate!.toIso8601String(),
-      notes: _notesController.text,
-      gender: _gender,
-      age: age,
-    );
-    if (mounted) {
+    if (saved) {
       Services.snackBarSuccess(context, 'Trip plan saved offline.');
       Navigator.pop(context);
+    } else {
+      Services.snackBarError(
+        context,
+        'Add trip name, destination, a valid age and travel date.',
+      );
     }
   }
 
-  Future<void> _clear() async {
+  Future<void> _clear(BuildContext context) async {
+    final trip = context.read<TripPlannerProvider>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title:   Text('Clear trip plan?'),
-        content:   Text('This removes your saved next-trip details.'),
+        title: Text('Clear trip plan?'),
+        content: Text('This removes your saved next-trip details.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child:   Text('Cancel'),
+            child: Text('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child:   Text('Clear'),
+            child: Text('Clear'),
           ),
         ],
       ),
     );
     if (confirmed == true) {
-      await LocalDatabase.instance.clearTripPlan();
-      if (mounted) {
+      await trip.clear();
+      if (context.mounted) {
         Navigator.pop(context);
       }
     }
   }
 
-  Future<void> _prepareChecklist() async {
-    final destination = _destinationController.text.trim();
-    if (destination.isEmpty) {
-      Services.snackBarError(context, 'Add a destination first.');
+  Future<void> _prepareChecklist(BuildContext context) async {
+    final trip = context.read<TripPlannerProvider>();
+    final prepared = await trip.prepareChecklist();
+    if (!context.mounted) {
       return;
     }
-    final age = int.tryParse(_ageController.text.trim()) ?? 18;
-    await LocalDatabase.instance.seedTravelChecklist(
-      destination: destination,
-      gender: _gender,
-      age: age,
-    );
-    if (mounted) {
+    if (prepared) {
       Services.snackBarSuccess(
         context,
-        'Travel essentials added for $destination.',
+        'Travel essentials added for ${trip.destination}.',
       );
+    } else {
+      Services.snackBarError(context, 'Add a destination first.');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final trip = context.watch<TripPlannerProvider>();
     return Scaffold(
       body: MainImage(
         child: Column(
           children: [
-              MainAppbar(title: 'My next trip'),
+            MainAppbar(title: 'My next trip'),
             Expanded(
-              child: _loading
-                  ?   Center(child: CircularProgressIndicator())
+              child: trip.loading
+                  ? Center(child: CircularProgressIndicator())
                   : SingleChildScrollView(
-                      padding:   EdgeInsets.fromLTRB(20, 20, 20, 32),
+                      padding: EdgeInsets.fromLTRB(20, 20, 20, 32),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
                             width: double.infinity,
-                            padding:   EdgeInsets.all(22),
+                            padding: EdgeInsets.all(22),
                             decoration: BoxDecoration(
-                              gradient:   LinearGradient(
+                              gradient: LinearGradient(
                                 colors: [
                                   AppColors.ink,
                                   AppColors.apppdarkGreenColor,
@@ -174,7 +128,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                  Icon(
+                                Icon(
                                   Icons.flight_takeoff_rounded,
                                   color: AppColors.accent,
                                   size: 34,
@@ -198,8 +152,8 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                           Text('Trip name', style: AppTextStyles.textMbold()),
                           8.sbh,
                           TextField(
-                            controller: _tripNameController,
-                            decoration:   InputDecoration(
+                            controller: trip.tripNameController,
+                            decoration: InputDecoration(
                               hintText: 'Summer getaway',
                               prefixIcon: Icon(Icons.beach_access_rounded),
                             ),
@@ -208,8 +162,8 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                           Text('Destination', style: AppTextStyles.textMbold()),
                           8.sbh,
                           TextField(
-                            controller: _destinationController,
-                            decoration:   InputDecoration(
+                            controller: trip.destinationController,
+                            decoration: InputDecoration(
                               hintText: 'City or country',
                               prefixIcon: Icon(Icons.place_rounded),
                             ),
@@ -218,11 +172,11 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                           Text('Gender', style: AppTextStyles.textMbold()),
                           8.sbh,
                           DropdownButtonFormField<String>(
-                            initialValue: _gender,
-                            decoration:  InputDecoration(
+                            initialValue: trip.gender,
+                            decoration: InputDecoration(
                               prefixIcon: Icon(Icons.person_outline_rounded),
                             ),
-                            items:  [
+                            items: [
                               'Female',
                               'Male',
                               'Non-binary',
@@ -237,7 +191,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                                 .toList(),
                             onChanged: (value) {
                               if (value != null) {
-                                setState(() => _gender = value);
+                                trip.setGender(value);
                               }
                             },
                           ),
@@ -245,9 +199,9 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                           Text('Age', style: AppTextStyles.textMbold()),
                           8.sbh,
                           TextField(
-                            controller: _ageController,
+                            controller: trip.ageController,
                             keyboardType: TextInputType.number,
-                            decoration:   InputDecoration(
+                            decoration: InputDecoration(
                               hintText: '18',
                               prefixIcon: Icon(Icons.cake_outlined),
                             ),
@@ -256,10 +210,10 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                           Text('Travel date', style: AppTextStyles.textMbold()),
                           8.sbh,
                           InkWell(
-                            onTap: _pickDate,
+                            onTap: () => _pickDate(context),
                             borderRadius: BorderRadius.circular(16),
                             child: Container(
-                              padding:   EdgeInsets.all(18),
+                              padding: EdgeInsets.all(18),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(16),
@@ -267,21 +221,21 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                               ),
                               child: Row(
                                 children: [
-                                    Icon(
+                                  Icon(
                                     Icons.calendar_month_rounded,
                                     color: AppColors.apppdarkGreenColor,
                                   ),
                                   12.sbw,
                                   Expanded(
                                     child: Text(
-                                      _travelDate == null
+                                      trip.travelDate == null
                                           ? 'Choose date'
                                           : DateFormat('EEEE, dd MMM yyyy')
-                                              .format(_travelDate!),
+                                              .format(trip.travelDate!),
                                       style: AppTextStyles.textM(),
                                     ),
                                   ),
-                                    Icon(Icons.chevron_right_rounded),
+                                  Icon(Icons.chevron_right_rounded),
                                 ],
                               ),
                             ),
@@ -290,10 +244,10 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                           Text('Notes', style: AppTextStyles.textMbold()),
                           8.sbh,
                           TextField(
-                            controller: _notesController,
+                            controller: trip.notesController,
                             minLines: 4,
                             maxLines: 7,
-                            decoration:   InputDecoration(
+                            decoration: InputDecoration(
                               hintText:
                                   'Flight details, must-see places, reminders...',
                               alignLabelWithHint: true,
@@ -301,27 +255,26 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                           ),
                           22.sbh,
                           OutlinedButton.icon(
-                            onPressed: _prepareChecklist,
-                            icon:   Icon(Icons.auto_awesome_rounded),
-                            label:   Text('Generate Smart AI checklist'),
+                            onPressed: () => _prepareChecklist(context),
+                            icon: Icon(Icons.auto_awesome_rounded),
+                            label: Text('Generate Smart AI checklist'),
                           ),
                           18.sbh,
                           SizedBox(
                             width: double.infinity,
                             child: FilledButton.icon(
-                              onPressed: _save,
-                              icon:   Icon(Icons.save_rounded),
-                              label:   Text('Save trip'),
+                              onPressed: () => _save(context),
+                              icon: Icon(Icons.save_rounded),
+                              label: Text('Save trip'),
                             ),
                           ),
-                          if (_tripNameController.text.isNotEmpty ||
-                              _destinationController.text.isNotEmpty) ...[
+                          if (trip.hasDetails) ...[
                             10.sbh,
                             SizedBox(
                               width: double.infinity,
                               child: TextButton(
-                                onPressed: _clear,
-                                child:   Text('Clear trip plan'),
+                                onPressed: () => _clear(context),
+                                child: Text('Clear trip plan'),
                               ),
                             ),
                           ],

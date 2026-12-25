@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:irish_holiday/provider/password_visibility_provider.dart';
 import 'package:irish_holiday/utils/extensions.dart';
 import 'package:irish_holiday/values/colors.dart';
 import 'package:irish_holiday/values/text_styles.dart';
+import 'package:provider/provider.dart';
 
-class CustomTextField extends StatefulWidget {
+class CustomTextField extends StatelessWidget {
   final String hintText;
   final TextEditingController controller;
   final TextInputType keyboardType;
@@ -22,36 +24,37 @@ class CustomTextField extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  _CustomTextFieldState createState() => _CustomTextFieldState();
-}
-
-class _CustomTextFieldState extends State<CustomTextField> {
-  bool _obscureText = true;
-
-  @override
   Widget build(BuildContext context) {
+    if (!isPassword) {
+      return _buildField();
+    }
+    return ChangeNotifierProvider(
+      create: (_) => PasswordVisibilityProvider(),
+      child: Consumer<PasswordVisibilityProvider>(
+        builder: (_, visibility, __) => _buildField(visibility),
+      ),
+    );
+  }
+
+  Widget _buildField([PasswordVisibilityProvider? visibility]) {
     return TextFormField(
-      controller: widget.controller,
-      keyboardType: widget.keyboardType,
-      obscureText: widget.isPassword ? _obscureText : false,
-      validator: widget.validator,
+      controller: controller,
+      keyboardType: keyboardType,
+      obscureText: visibility?.obscured ?? false,
+      validator: validator,
       style: AppTextStyles.textM(),
       decoration: InputDecoration(
-        hintText: widget.hintText,
+        hintText: hintText,
         hintStyle: AppTextStyles.textSGrey(),
-        prefixIcon: widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
-        suffixIcon: widget.isPassword
+        prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
+        suffixIcon: visibility != null
             ? IconButton(
                 icon: Icon(
-                  _obscureText ? Icons.visibility : Icons.visibility_off,
+                  visibility.obscured ? Icons.visibility : Icons.visibility_off,
                   color: AppColors.apppdarkGreenColor,
                   size: 20.sp,
                 ),
-                onPressed: () {
-                  setState(() {
-                    _obscureText = !_obscureText;
-                  });
-                },
+                onPressed: visibility.toggle,
               )
             : null,
         filled: true,
